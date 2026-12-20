@@ -1977,56 +1977,38 @@ function ProfilePage() {
       resetProfilePull();
       return;
     }
-    if (profileBannerExpandedRef.current && profilePullRef.current > 0) {
-      profilePullRef.current = 120;
-      const targetBannerHeight = profileNormalHeadHeightRef.current;
-      const targetPhotoHeight = targetBannerHeight - 8;
-      const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
+    const currentPull = profilePullRef.current;
+    profilePullStartRef.current = null;
+    profilePullLastYRef.current = null;
+    profilePullRef.current = 0;
+    if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
+    if (!profileBannerExpandedRef.current) return;
+    setProfilePhotoTextContrastActive(currentPull >= 120);
+    const targetBannerHeight = profileNormalHeadHeightRef.current;
+    const targetPhotoHeight = targetBannerHeight - 8;
+    const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
+    if (currentPull >= 120) {
+      if (profileHeadRef.current) profileHeadRef.current.style.height = `${targetBannerHeight}px`;
       if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
       if (profileContentRef.current) {
         profileContentRef.current.style.top = `${targetBannerHeight - contentHeight}px`;
         profileContentRef.current.style.bottom = 'auto';
+      }
+      if (profileActionsRef.current) {
+        const contentDelta = targetBannerHeight - contentHeight - profileNormalContentTopRef.current;
+        profileActionsRef.current.style.transform = `translateY(${-contentDelta}px)`;
+      }
+      if (profileToolbarTitleRef.current) {
+        profileToolbarTitleRef.current.style.opacity = '0';
+        profileToolbarTitleRef.current.style.transform = 'translateY(-8px)';
       }
       if (profileAvatarRef.current) {
         profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
         profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
         profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
         const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-        if (avatar) {
-          avatar.style.width = '100%';
-          avatar.style.height = '100%';
-          avatar.style.borderRadius = '0';
-        }
+        if (avatar) avatar.style.height = '100%';
       }
-    }
-    profilePullStartRef.current = null;
-    profilePullRef.current = 0;
-    if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
-    if (!profileBannerExpandedRef.current) return;
-    setProfilePhotoTextContrastActive(true);
-    const targetBannerHeight = profileNormalHeadHeightRef.current;
-    const targetPhotoHeight = targetBannerHeight - 8;
-    const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
-    if (profileHeadRef.current) profileHeadRef.current.style.height = `${targetBannerHeight}px`;
-    if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
-    if (profileContentRef.current) {
-      profileContentRef.current.style.top = `${targetBannerHeight - contentHeight}px`;
-      profileContentRef.current.style.bottom = 'auto';
-    }
-    if (profileActionsRef.current) {
-      const contentDelta = targetBannerHeight - contentHeight - profileNormalContentTopRef.current;
-      profileActionsRef.current.style.transform = `translateY(${-contentDelta}px)`;
-    }
-    if (profileToolbarTitleRef.current) {
-      profileToolbarTitleRef.current.style.opacity = '0';
-      profileToolbarTitleRef.current.style.transform = 'translateY(-8px)';
-    }
-    if (profileAvatarRef.current) {
-      profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
-      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
-      profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) avatar.style.height = '100%';
     }
   }
 
