@@ -1844,7 +1844,9 @@ function ProfilePage() {
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
-    if (profileContentRef.current) profileContentRef.current.style.transform = 'translateY(0)';
+    if (profileContentRef.current) {
+      profileContentRef.current.style.transform = `translateY(${profileNormalContentTopRef.current}px)`;
+    }
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.setProperty('--profile-avatar-width', '100px');
       profileAvatarRef.current.style.setProperty('--profile-avatar-height', '100px');
@@ -1895,7 +1897,7 @@ function ProfilePage() {
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${targetBannerHeight}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
     if (profileContentRef.current) {
-      const contentOffset = targetBannerHeight - contentHeight - profileNormalContentTopRef.current;
+      const contentOffset = targetBannerHeight - contentHeight;
       profileContentRef.current.style.transform = `translateY(${contentOffset}px)`;
     }
     if (profileAvatarRef.current) {
@@ -1920,7 +1922,9 @@ function ProfilePage() {
       }
       if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
       if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
-      if (profileContentRef.current) profileContentRef.current.style.transform = 'translateY(0)';
+      if (profileContentRef.current) {
+        profileContentRef.current.style.transform = `translateY(${profileNormalContentTopRef.current}px)`;
+      }
     } else {
       profilePullStartRef.current = null;
     }
@@ -1955,7 +1959,8 @@ function ProfilePage() {
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${headHeight}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${heroHeight}px`;
     if (profileContentRef.current) {
-      const contentOffset = progress * (targetBannerHeight - contentHeight - profileNormalContentTopRef.current);
+      const contentOffset = profileNormalContentTopRef.current
+        + progress * (targetBannerHeight - contentHeight - profileNormalContentTopRef.current);
       profileContentRef.current.style.transform = `translateY(${contentOffset}px)`;
     }
     if (profileAvatarRef.current) {
