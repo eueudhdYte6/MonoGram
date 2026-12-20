@@ -1749,6 +1749,7 @@ function ProfilePage() {
   const [uploadingAvatar,setUploadingAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [profilePhotoTextColor,setProfilePhotoTextColor] = useState('#fff');
+  const [profilePhotoTextContrastActive,setProfilePhotoTextContrastActive] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bioMenuRef = useRef<HTMLDivElement>(null);
   const usernameMenuRef = useRef<HTMLDivElement>(null);
@@ -1780,6 +1781,7 @@ function ProfilePage() {
     let cancelled = false;
     const avatarUrl = displayedProfile?.avatarUrl;
     setProfilePhotoTextColor('#fff');
+    setProfilePhotoTextContrastActive(false);
     if (!avatarUrl) return;
     const image = new Image();
     image.crossOrigin = 'anonymous';
@@ -1971,6 +1973,7 @@ function ProfilePage() {
     const shouldCollapse = event.type === 'touchcancel'
       || (start !== null && ((end !== null && end < start) || (last !== null && last < start)));
     if (profileBannerExpandedRef.current && shouldCollapse) {
+      setProfilePhotoTextContrastActive(false);
       resetProfilePull();
       return;
     }
@@ -1978,6 +1981,7 @@ function ProfilePage() {
     profilePullRef.current = 0;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (!profileBannerExpandedRef.current) return;
+    setProfilePhotoTextContrastActive(true);
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const targetPhotoHeight = targetBannerHeight - 8;
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
@@ -2048,6 +2052,7 @@ function ProfilePage() {
     }
     event.currentTarget.classList.add('tg-profile-pulling');
     event.currentTarget.classList.add('tg-profile-banner-expanded');
+    setProfilePhotoTextContrastActive(false);
     profileBannerExpandedRef.current = true;
     const progress = pull / 120;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
@@ -2160,14 +2165,20 @@ function ProfilePage() {
         <div
           ref={profileContentRef}
           className="tg-profile-head-content"
-          style={{ '--profile-overlay-text': profilePhotoTextColor } as CSSProperties}
+          style={{
+            '--profile-overlay-text': profilePhotoTextContrastActive ? profilePhotoTextColor : '#fff',
+          } as CSSProperties}
         >
           <header className="tg-profile-details-header">
             <h1>{profile?.displayName || 'Пользователь'}</h1>
             <span className="tg-profile-status">{formatPhone(user?.phone)} · ID {profile?.publicId}</span>
           </header>
 
-          <div ref={profileActionsRef} className="tg-profile-actions" aria-label="Действия профиля">
+          <div
+            ref={profileActionsRef}
+            className={`tg-profile-actions${profilePhotoTextContrastActive ? ' tg-profile-actions--expanded' : ''}`}
+            aria-label="Действия профиля"
+          >
             <button type="button" onClick={openPhotoEditor} disabled={uploadingAvatar} data-testid="button-profile-photo">
               <Camera size={24}/><span>{uploadingAvatar ? 'Загружаем…' : 'Выбрать фото'}</span>
             </button>
