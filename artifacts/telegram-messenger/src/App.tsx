@@ -1977,6 +1977,28 @@ function ProfilePage() {
       resetProfilePull();
       return;
     }
+    if (profileBannerExpandedRef.current && profilePullRef.current > 0) {
+      profilePullRef.current = 120;
+      const targetBannerHeight = profileNormalHeadHeightRef.current;
+      const targetPhotoHeight = targetBannerHeight - 8;
+      const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
+      if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
+      if (profileContentRef.current) {
+        profileContentRef.current.style.top = `${targetBannerHeight - contentHeight}px`;
+        profileContentRef.current.style.bottom = 'auto';
+      }
+      if (profileAvatarRef.current) {
+        profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
+        profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
+        profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
+        const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
+        if (avatar) {
+          avatar.style.width = '100%';
+          avatar.style.height = '100%';
+          avatar.style.borderRadius = '0';
+        }
+      }
+    }
     profilePullStartRef.current = null;
     profilePullRef.current = 0;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');

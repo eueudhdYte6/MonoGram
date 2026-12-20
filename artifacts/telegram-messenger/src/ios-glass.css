@@ -731,6 +731,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   color: #25313d;
   box-shadow: none;
 }
+.tg-profile-actions:not(.tg-profile-actions--expanded) button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .tg-profile-actions:not(.tg-profile-actions--expanded) button span {
   color: #25313d;
 }
