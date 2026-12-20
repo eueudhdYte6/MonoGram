@@ -1945,7 +1945,7 @@ function ProfilePage() {
   }
 
   function handleProfileTouchStart(event: TouchEvent<HTMLDivElement>) {
-    if (event.target instanceof Element && event.target.closest('button, input')) {
+    if (!profileBannerExpandedRef.current && event.target instanceof Element && event.target.closest('button, input')) {
       profilePullStartRef.current = null;
       return;
     }
@@ -1976,6 +1976,10 @@ function ProfilePage() {
     profilePullLastYRef.current = current;
     if (profileBannerExpandedRef.current) {
       if (current < start) resetProfilePull();
+      else if (current > start) {
+        profilePullStartRef.current = current;
+        profilePullLastYRef.current = current;
+      }
       return;
     }
     if (event.currentTarget.scrollTop > 0) return;
