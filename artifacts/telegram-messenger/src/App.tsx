@@ -1958,10 +1958,6 @@ function ProfilePage() {
         profileNormalAvatarWidthRef.current = profileAvatarRef.current?.offsetWidth ?? 100;
         profileNormalAvatarHeightRef.current = profileAvatarRef.current?.offsetHeight ?? 100;
         profileNormalContentTopRef.current = profileContentRef.current?.offsetTop ?? profileNormalHeroHeightRef.current;
-        if (profileContentRef.current) {
-          profileContentRef.current.style.top = `${profileNormalContentTopRef.current}px`;
-          profileContentRef.current.style.bottom = 'auto';
-        }
       }
     } else {
       profilePullStartRef.current = null;
