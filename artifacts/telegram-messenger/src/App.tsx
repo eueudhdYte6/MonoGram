@@ -1882,6 +1882,7 @@ function ProfilePage() {
         avatar.style.height = '100%';
         avatar.style.borderRadius = '50%';
         avatar.style.objectPosition = '';
+        avatar.style.opacity = '1';
       }
     }
   }
@@ -1913,6 +1914,7 @@ function ProfilePage() {
         avatar.style.height = '';
         avatar.style.borderRadius = '';
         avatar.style.objectPosition = '';
+        avatar.style.opacity = '';
       }
     }
   }
@@ -2039,7 +2041,7 @@ function ProfilePage() {
         avatar.style.height = '100%';
         avatar.style.borderRadius = '0';
         avatar.style.objectPosition = '50% 50%';
-        avatar.style.opacity = '0';
+        avatar.style.opacity = `${1 - progress}`;
       }
     }
   }

@@ -261,7 +261,6 @@ a { color:inherit; text-decoration:none; }
   box-shadow: none !important;
   filter: none !important;
   transform: none !important;
-  opacity: 0 !important;
 }
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap > .avatar img {
   image-rendering: auto;
