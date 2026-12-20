@@ -265,8 +265,7 @@ a { color:inherit; text-decoration:none; }
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap > .avatar img {
   image-rendering: auto;
   filter: none;
-  transform: translateZ(0) !important;
-  backface-visibility: hidden;
+  transform: none;
   object-fit: cover;
   object-position: 50% 50%;
 }
