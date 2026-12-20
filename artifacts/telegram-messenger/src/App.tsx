@@ -1920,6 +1920,7 @@ function ProfilePage() {
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (!profileBannerExpandedRef.current) return;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
+    const targetPhotoHeight = targetBannerHeight - 16;
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${targetBannerHeight}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
@@ -1937,8 +1938,8 @@ function ProfilePage() {
     }
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
-      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetBannerHeight}px`);
-      profileAvatarRef.current.style.height = `${targetBannerHeight}px`;
+      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
+      profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
       const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
       if (avatar) avatar.style.height = '100%';
     }
@@ -1990,10 +1991,11 @@ function ProfilePage() {
     profileBannerExpandedRef.current = true;
     const progress = pull / 120;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
+    const targetPhotoHeight = targetBannerHeight - 16;
     const targetBannerWidth = profileHeadRef.current?.clientWidth ?? targetBannerHeight;
     const heroHeight = Math.round(profileNormalHeroHeightRef.current + (targetBannerHeight - profileNormalHeroHeightRef.current) * progress);
     const avatarWidth = Math.round(profileNormalAvatarWidthRef.current + (targetBannerWidth - profileNormalAvatarWidthRef.current) * progress);
-    const avatarHeight = Math.round(profileNormalAvatarHeightRef.current + (targetBannerHeight - profileNormalAvatarHeightRef.current) * progress);
+    const avatarHeight = Math.round(profileNormalAvatarHeightRef.current + (targetPhotoHeight - profileNormalAvatarHeightRef.current) * progress);
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${heroHeight}px`;
