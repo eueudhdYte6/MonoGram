@@ -2174,7 +2174,11 @@ function ProfilePage() {
             <span className="tg-profile-status">{formatPhone(user?.phone)} · ID {profile?.publicId}</span>
           </header>
 
-          <div ref={profileActionsRef} className="tg-profile-actions" aria-label="Действия профиля">
+          <div
+            ref={profileActionsRef}
+            className={`tg-profile-actions${profilePhotoTextContrastActive ? ' tg-profile-actions--expanded' : ''}`}
+            aria-label="Действия профиля"
+          >
             <button type="button" onClick={openPhotoEditor} disabled={uploadingAvatar} data-testid="button-profile-photo">
               <Camera size={24}/><span>{uploadingAvatar ? 'Загружаем…' : 'Выбрать фото'}</span>
             </button>
