@@ -1754,6 +1754,7 @@ function ProfilePage() {
   const profilePageRef = useRef<HTMLDivElement>(null);
   const profileHeroRef = useRef<HTMLDivElement>(null);
   const profileAvatarRef = useRef<HTMLDivElement>(null);
+  const profileContentRef = useRef<HTMLDivElement>(null);
   const profilePullStartRef = useRef<number | null>(null);
   const profilePullRef = useRef(0);
   const profileBannerExpandedRef = useRef(false);
@@ -1837,6 +1838,7 @@ function ProfilePage() {
     profileBannerExpandedRef.current = false;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (profileHeroRef.current) profileHeroRef.current.style.height = '100px';
+    if (profileContentRef.current) profileContentRef.current.style.top = '100px';
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.width = '100px';
       profileAvatarRef.current.style.height = '100px';
@@ -1857,6 +1859,7 @@ function ProfilePage() {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
     if (profileHeroRef.current) profileHeroRef.current.style.height = '';
+    if (profileContentRef.current) profileContentRef.current.style.top = '';
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.width = '';
       profileAvatarRef.current.style.height = '';
@@ -1875,6 +1878,15 @@ function ProfilePage() {
     profilePullStartRef.current = null;
     profilePullRef.current = 0;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
+    if (!profileBannerExpandedRef.current) return;
+    const targetBannerHeight = Math.max(180, profileHeroRef.current?.clientWidth ?? 400);
+    if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
+    if (profileContentRef.current) profileContentRef.current.style.top = `${targetBannerHeight}px`;
+    if (profileAvatarRef.current) {
+      profileAvatarRef.current.style.height = `${targetBannerHeight}px`;
+      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
+      if (avatar) avatar.style.height = '100%';
+    }
   }
 
   function handleProfileTouchStart(event: TouchEvent<HTMLDivElement>) {
@@ -1904,9 +1916,10 @@ function ProfilePage() {
     event.currentTarget.classList.add('tg-profile-banner-expanded');
     profileBannerExpandedRef.current = true;
     const progress = pull / 120;
-    const targetBannerHeight = Math.max(180, (profileHeroRef.current?.clientWidth ?? 400) * 9 / 16);
+    const targetBannerHeight = Math.max(180, profileHeroRef.current?.clientWidth ?? 400);
     const bannerHeight = Math.round(100 + (targetBannerHeight - 100) * progress);
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${bannerHeight}px`;
+    if (profileContentRef.current) profileContentRef.current.style.top = `${bannerHeight}px`;
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.width = '100%';
       profileAvatarRef.current.style.height = `${bannerHeight}px`;
@@ -1982,29 +1995,33 @@ function ProfilePage() {
           </div>}
         </div>
       </header>
-      <div ref={profileHeroRef} className="tg-profile-hero" onTransitionEnd={finishProfileBannerCollapse}>
-        <header className="tg-profile-header">
-          <div ref={profileAvatarRef} className="tg-profile-avatar-wrap">
-            <Avatar profile={displayedProfile} size="lg"/>
+      <div className="tg-profile-head">
+        <div ref={profileHeroRef} className="tg-profile-hero" onTransitionEnd={finishProfileBannerCollapse}>
+          <header className="tg-profile-header">
+            <div ref={profileAvatarRef} className="tg-profile-avatar-wrap">
+              <Avatar profile={displayedProfile} size="lg"/>
+            </div>
+          </header>
+        </div>
+
+        <div ref={profileContentRef} className="tg-profile-head-content">
+          <header className="tg-profile-details-header">
+            <h1>{profile?.displayName || 'Пользователь'}</h1>
+            <span className="tg-profile-status">{formatPhone(user?.phone)} · ID {profile?.publicId}</span>
+          </header>
+
+          <div className="tg-profile-actions" aria-label="Действия профиля">
+            <button type="button" onClick={openPhotoEditor} disabled={uploadingAvatar} data-testid="button-profile-photo">
+              <Camera size={24}/><span>{uploadingAvatar ? 'Загружаем…' : 'Выбрать фото'}</span>
+            </button>
+            <button type="button" onClick={() => setPath('/profile/edit')} data-testid="button-edit-profile">
+              <PenLine size={19}/><span>Изменить</span>
+            </button>
+            <button type="button" onClick={() => setPath('/settings')} data-testid="button-profile-settings">
+              <Settings2 size={19}/><span>Настройки</span>
+            </button>
           </div>
-        </header>
-      </div>
-
-      <header className="tg-profile-details-header">
-        <h1>{profile?.displayName || 'Пользователь'}</h1>
-        <span className="tg-profile-status">{formatPhone(user?.phone)} · ID {profile?.publicId}</span>
-      </header>
-
-      <div className="tg-profile-actions" aria-label="Действия профиля">
-        <button type="button" onClick={openPhotoEditor} disabled={uploadingAvatar} data-testid="button-profile-photo">
-          <Camera size={24}/><span>{uploadingAvatar ? 'Загружаем…' : 'Выбрать фото'}</span>
-        </button>
-        <button type="button" onClick={() => setPath('/profile/edit')} data-testid="button-edit-profile">
-          <PenLine size={19}/><span>Изменить</span>
-        </button>
-        <button type="button" onClick={() => setPath('/settings')} data-testid="button-profile-settings">
-          <Settings2 size={19}/><span>Настройки</span>
-        </button>
+        </div>
       </div>
 
       <section className="tg-profile-card glass-card" aria-label="Данные профиля">

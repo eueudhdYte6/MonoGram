@@ -101,6 +101,13 @@ a { color:inherit; text-decoration:none; }
 .tg-profile-hero {
   display: contents;
 }
+.tg-profile-head {
+  position: relative;
+}
+.tg-profile-head-content {
+  position: relative;
+  transition: top .32s cubic-bezier(.2,.75,.25,1), transform .32s cubic-bezier(.2,.75,.25,1);
+}
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-hero {
   position: relative;
   display: block;
@@ -108,6 +115,20 @@ a { color:inherit; text-decoration:none; }
   margin-bottom: 12px;
   transition: height .32s cubic-bezier(.2,.75,.25,1);
   will-change: height;
+}
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-head-content {
+  position: absolute;
+  top: 100px;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  padding: 54px 0 14px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(14,22,33,.2) 28%, rgba(14,22,33,.94) 100%);
+  transform: translateY(-100%);
+  will-change: top, transform;
+}
+.tg-profile-page.tg-profile-pulling .tg-profile-head-content {
+  transition: none;
 }
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-header {
   position: relative;
@@ -125,7 +146,7 @@ a { color:inherit; text-decoration:none; }
   margin: 0;
   overflow: hidden;
   border-radius: 8px;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1 / 1;
 }
 .tg-profile-avatar-wrap {
   width: 100px;
@@ -153,6 +174,15 @@ a { color:inherit; text-decoration:none; }
   transform: none;
   object-fit: cover;
   object-position: 50% 50%;
+}
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-details-header {
+  justify-items: start;
+  padding: 0 18px 10px;
+  text-align: left;
+}
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-actions {
+  margin: 0;
+  padding: 0 18px;
 }
 .tg-profile-details-header {
   display: grid;
