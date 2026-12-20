@@ -1904,7 +1904,13 @@ function ProfilePage() {
     }
   }
 
-  function finishProfilePull() {
+  function finishProfilePull(event: TouchEvent<HTMLDivElement>) {
+    const end = event.changedTouches[0]?.clientY ?? null;
+    const start = profilePullStartRef.current;
+    if (profileBannerExpandedRef.current && start !== null && end !== null && end < start) {
+      resetProfilePull();
+      return;
+    }
     profilePullStartRef.current = null;
     profilePullRef.current = 0;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
