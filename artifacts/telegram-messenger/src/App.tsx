@@ -2076,7 +2076,7 @@ function ProfilePage() {
     event.currentTarget.classList.add('tg-profile-banner-expanded');
     setProfilePhotoTextContrastActive(false);
     profileBannerExpandedRef.current = true;
-    const progress = pull / 120;
+    const progress = 1;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const targetPhotoHeight = targetBannerHeight - 8;
     const targetBannerWidth = profileHeadRef.current?.clientWidth ?? targetBannerHeight;
