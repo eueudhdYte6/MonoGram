@@ -1771,16 +1771,6 @@ function ProfilePage() {
   const profile = query.data;
   const displayedProfile = profile && avatarPreview ? { ...profile, avatarUrl: avatarPreview } : profile;
   const initialized = useRef('');
-  function setProfilePhotoBackground(enabled: boolean) {
-    if (!profileHeroRef.current) return;
-    const avatarUrl = displayedProfile?.avatarUrl;
-    profileHeroRef.current.style.backgroundImage = enabled && avatarUrl
-      ? `url(${JSON.stringify(avatarUrl)})`
-      : '';
-    profileHeroRef.current.style.backgroundSize = enabled ? 'cover' : '';
-    profileHeroRef.current.style.backgroundPosition = enabled ? '50% 50%' : '';
-    profileHeroRef.current.style.backgroundRepeat = enabled ? 'no-repeat' : '';
-  }
   useEffect(() => {
     if (!avatarPreview) return;
     return () => URL.revokeObjectURL(avatarPreview);
@@ -1856,7 +1846,6 @@ function ProfilePage() {
     if (!profileBannerExpandedRef.current) return;
     profileBannerExpandedRef.current = false;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
-    setProfilePhotoBackground(false);
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
     if (profileContentRef.current) {
@@ -1890,7 +1879,6 @@ function ProfilePage() {
   function finishProfileBannerCollapse(event: TransitionEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
-    setProfilePhotoBackground(false);
     if (profileHeadRef.current) profileHeadRef.current.style.height = '';
     if (profileHeroRef.current) profileHeroRef.current.style.height = '';
     if (profileContentRef.current) {
@@ -1933,7 +1921,6 @@ function ProfilePage() {
     profilePullRef.current = 0;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (!profileBannerExpandedRef.current) return;
-    setProfilePhotoBackground(true);
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const targetPhotoHeight = targetBannerHeight - 8;
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
@@ -2004,7 +1991,6 @@ function ProfilePage() {
     }
     event.currentTarget.classList.add('tg-profile-pulling');
     event.currentTarget.classList.add('tg-profile-banner-expanded');
-    setProfilePhotoBackground(true);
     profileBannerExpandedRef.current = true;
     const progress = pull / 120;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
@@ -2042,7 +2028,6 @@ function ProfilePage() {
         avatar.style.height = '100%';
         avatar.style.borderRadius = '0';
         avatar.style.objectPosition = '50% 50%';
-        avatar.style.opacity = `${Math.max(0, 1 - progress * 2)}`;
       }
     }
   }
