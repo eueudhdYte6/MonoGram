@@ -1748,6 +1748,7 @@ function ProfilePage() {
   const [usernameNotice,setUsernameNotice] = useState('');
   const [uploadingAvatar,setUploadingAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [profilePhotoTextColor,setProfilePhotoTextColor] = useState('#fff');
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bioMenuRef = useRef<HTMLDivElement>(null);
   const usernameMenuRef = useRef<HTMLDivElement>(null);
@@ -1775,6 +1776,62 @@ function ProfilePage() {
     if (!avatarPreview) return;
     return () => URL.revokeObjectURL(avatarPreview);
   }, [avatarPreview]);
+  useEffect(() => {
+    let cancelled = false;
+    const avatarUrl = displayedProfile?.avatarUrl;
+    setProfilePhotoTextColor('#fff');
+    if (!avatarUrl) return;
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      if (cancelled) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 32;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) return;
+        const sourceRatio = image.naturalWidth / image.naturalHeight;
+        const targetWidth = profileHeroRef.current?.clientWidth ?? 400;
+        const targetHeight = Math.max(1, (profileHeroRef.current?.clientHeight ?? 216) - 8);
+        const targetRatio = targetWidth / targetHeight;
+        let sourceX = 0;
+        let sourceY = 0;
+        let sourceWidth = image.naturalWidth;
+        let sourceHeight = image.naturalHeight;
+        if (sourceRatio > targetRatio) {
+          sourceWidth = image.naturalHeight * targetRatio;
+          sourceX = (image.naturalWidth - sourceWidth) / 2;
+        } else {
+          sourceHeight = image.naturalWidth / targetRatio;
+          sourceY = (image.naturalHeight - sourceHeight) / 2;
+        }
+        context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, 32, 32);
+        const pixels = context.getImageData(0, 16, 32, 16).data;
+        let luminance = 0;
+        let count = 0;
+        for (let index = 0; index < pixels.length; index += 4) {
+          const red = pixels[index] / 255;
+          const green = pixels[index + 1] / 255;
+          const blue = pixels[index + 2] / 255;
+          const linearRed = red <= .04045 ? red / 12.92 : ((red + .055) / 1.055) ** 2.4;
+          const linearGreen = green <= .04045 ? green / 12.92 : ((green + .055) / 1.055) ** 2.4;
+          const linearBlue = blue <= .04045 ? blue / 12.92 : ((blue + .055) / 1.055) ** 2.4;
+          luminance += .2126 * linearRed + .7152 * linearGreen + .0722 * linearBlue;
+          count++;
+        }
+        const average = count ? luminance / count : 0;
+        setProfilePhotoTextColor(average > .179 ? '#111' : '#fff');
+      } catch {
+        setProfilePhotoTextColor('#fff');
+      }
+    };
+    image.onerror = () => {
+      if (!cancelled) setProfilePhotoTextColor('#fff');
+    };
+    image.src = avatarUrl;
+    return () => { cancelled = true; };
+  }, [displayedProfile?.avatarUrl]);
   useEffect(()=>{if(profile && initialized.current !== profile.id){initialized.current=profile.id;form.reset({username:profile.username || '',avatarUrl:profile.avatarUrl||''});}},[profile,form]);
   useEffect(() => {
     if (!bioMenuOpen && !usernameMenuOpen) return;
@@ -2100,7 +2157,11 @@ function ProfilePage() {
           </header>
         </div>
 
-        <div ref={profileContentRef} className="tg-profile-head-content">
+        <div
+          ref={profileContentRef}
+          className="tg-profile-head-content"
+          style={{ '--profile-overlay-text': profilePhotoTextColor } as CSSProperties}
+        >
           <header className="tg-profile-details-header">
             <h1>{profile?.displayName || 'Пользователь'}</h1>
             <span className="tg-profile-status">{formatPhone(user?.phone)} · ID {profile?.publicId}</span>
