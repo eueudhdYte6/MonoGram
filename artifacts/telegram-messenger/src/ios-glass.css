@@ -713,15 +713,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tg-profile-actions button {
   height: 64px; min-height: 64px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border-radius: 24px; border: 1px solid var(--glass-border); color: var(--blue);
-  background: transparent !important; background-color: transparent !important;
-  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  background: rgba(23,33,43,.58) !important; background-color: rgba(23,33,43,.58) !important;
+  color: #fff;
+  -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); box-shadow: none;
   appearance: none; -webkit-tap-highlight-color: transparent;
   transition: transform .15s, background-color .22s ease, box-shadow .22s ease, color .22s ease;
 }
 .tg-profile-actions button:active { transform: scale(.95); }
 .tg-profile-actions button:disabled { opacity: .55; cursor: wait; }
 .tg-profile-actions button svg { width: 20px; height: 20px; flex: 0 0 20px; display: block; }
-.tg-profile-actions button span { width: 100%; flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; text-align: center; }
+.tg-profile-actions button span { width: 100%; flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 16px; font-weight: 600; text-align: center; color: #fff; }
 .tg-profile-card { padding: 0; overflow: visible; border-radius: 24px; }
 .tg-profile-info-row { position: relative; display: grid; gap: 3px; padding: 16px; border-top: 1px solid var(--sep); }
 .tg-profile-info-row:first-child { border-top: 0; }
