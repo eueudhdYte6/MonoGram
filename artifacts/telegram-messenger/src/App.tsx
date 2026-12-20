@@ -1960,7 +1960,6 @@ function ProfilePage() {
   function handleProfileTouchMove(event: TouchEvent<HTMLDivElement>) {
     const start = profilePullStartRef.current;
     if (start === null) return;
-    event.preventDefault();
     const current = event.touches[0]?.clientY ?? start;
     if (profileBannerExpandedRef.current) {
       if (current < start) resetProfilePull();
@@ -2044,6 +2043,9 @@ function ProfilePage() {
     onTouchMove={handleProfileTouchMove}
     onTouchEnd={finishProfilePull}
     onTouchCancel={finishProfilePull}
+    onScroll={event => {
+      if (event.currentTarget.scrollTop > 2) resetProfilePull();
+    }}
   >
     <input
       ref={avatarInputRef}
