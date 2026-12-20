@@ -1917,22 +1917,18 @@ function ProfilePage() {
   }
 
   function handleProfileTouchStart(event: TouchEvent<HTMLDivElement>) {
+    if (event.target instanceof Element && event.target.closest('button, input')) {
+      profilePullStartRef.current = null;
+      return;
+    }
     if ((event.currentTarget.scrollTop || 0) <= 2) {
       profilePullStartRef.current = event.touches[0]?.clientY ?? null;
-      profileNormalHeroHeightRef.current = profileHeroRef.current?.offsetHeight ?? 134;
-      profileNormalHeadHeightRef.current = profileHeadRef.current?.offsetHeight ?? profileNormalHeroHeightRef.current;
-      profileNormalContentTopRef.current = profileContentRef.current?.offsetTop ?? profileNormalHeroHeightRef.current;
-      profileNormalAvatarHeightRef.current = profileAvatarRef.current?.offsetHeight ?? 100;
-      if (profileAvatarRef.current) {
-        profileAvatarRef.current.style.setProperty('--profile-avatar-width', '100px');
-        profileAvatarRef.current.style.setProperty('--profile-avatar-height', '100px');
+      if (!profileBannerExpandedRef.current) {
+        profileNormalHeroHeightRef.current = profileHeroRef.current?.offsetHeight ?? 134;
+        profileNormalHeadHeightRef.current = profileHeadRef.current?.offsetHeight ?? profileNormalHeroHeightRef.current;
+        profileNormalContentTopRef.current = profileContentRef.current?.offsetTop ?? profileNormalHeroHeightRef.current;
+        profileNormalAvatarHeightRef.current = profileAvatarRef.current?.offsetHeight ?? 100;
       }
-      if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
-      if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
-      if (profileContentRef.current) {
-        profileContentRef.current.style.transform = `translateY(${profileNormalContentTopRef.current}px)`;
-      }
-      if (profileActionsRef.current) profileActionsRef.current.style.transform = '';
     } else {
       profilePullStartRef.current = null;
     }
