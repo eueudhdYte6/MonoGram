@@ -2041,7 +2041,7 @@ function ProfilePage() {
         avatar.style.height = '100%';
         avatar.style.borderRadius = '0';
         avatar.style.objectPosition = '50% 50%';
-        avatar.style.opacity = '0';
+        avatar.style.opacity = `${Math.max(0, 1 - progress * 2)}`;
       }
     }
   }
