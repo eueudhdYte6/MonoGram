@@ -1855,14 +1855,14 @@ function ProfilePage() {
       profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${profileNormalAvatarHeightRef.current}px`);
       profileAvatarRef.current.style.width = `${profileNormalAvatarWidthRef.current}px`;
       profileAvatarRef.current.style.height = `${profileNormalAvatarHeightRef.current}px`;
-      profileAvatarRef.current.style.borderRadius = '0';
+      profileAvatarRef.current.style.borderRadius = '50%';
       profileAvatarRef.current.style.marginLeft = '';
       profileAvatarRef.current.style.marginRight = '';
       const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
       if (avatar) {
         avatar.style.width = '100%';
         avatar.style.height = '100%';
-        avatar.style.borderRadius = '0';
+        avatar.style.borderRadius = '50%';
         avatar.style.objectPosition = '';
       }
     }

@@ -719,6 +719,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   appearance: none; -webkit-tap-highlight-color: transparent;
   transition: transform .15s, background-color .22s ease, box-shadow .22s ease, color .22s ease;
 }
+.tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #25313d;
+  box-shadow: none;
+}
+.tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button span {
+  color: #25313d;
+}
 .tg-profile-actions button:active { transform: scale(.95); }
 .tg-profile-actions button:disabled { opacity: .55; cursor: wait; }
 .tg-profile-actions button svg { width: 20px; height: 20px; flex: 0 0 20px; display: block; }
