@@ -1939,7 +1939,7 @@ function ProfilePage() {
       profilePullStartRef.current = null;
       return;
     }
-    if ((event.currentTarget.scrollTop || 0) <= 2) {
+    if (profileBannerExpandedRef.current || (event.currentTarget.scrollTop || 0) <= 2) {
       profilePullStartRef.current = event.touches[0]?.clientY ?? null;
       if (!profileBannerExpandedRef.current) {
         profileNormalHeroHeightRef.current = profileHeroRef.current?.offsetHeight ?? 134;
