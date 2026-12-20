@@ -1752,12 +1752,17 @@ function ProfilePage() {
   const bioMenuRef = useRef<HTMLDivElement>(null);
   const usernameMenuRef = useRef<HTMLDivElement>(null);
   const profilePageRef = useRef<HTMLDivElement>(null);
+  const profileHeadRef = useRef<HTMLDivElement>(null);
   const profileHeroRef = useRef<HTMLDivElement>(null);
   const profileAvatarRef = useRef<HTMLDivElement>(null);
   const profileContentRef = useRef<HTMLDivElement>(null);
   const profilePullStartRef = useRef<number | null>(null);
   const profilePullRef = useRef(0);
   const profileBannerExpandedRef = useRef(false);
+  const profileNormalHeroHeightRef = useRef(0);
+  const profileNormalHeadHeightRef = useRef(0);
+  const profileNormalContentTopRef = useRef(0);
+  const profileNormalAvatarHeightRef = useRef(0);
   const form = useForm<{username:string;avatarUrl:string}>({defaultValues:{username:'',avatarUrl:''}});
   const profile = query.data;
   const displayedProfile = profile && avatarPreview ? { ...profile, avatarUrl: avatarPreview } : profile;
@@ -1837,9 +1842,12 @@ function ProfilePage() {
     if (!profileBannerExpandedRef.current) return;
     profileBannerExpandedRef.current = false;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
-    if (profileHeroRef.current) profileHeroRef.current.style.height = '100px';
-    if (profileContentRef.current) profileContentRef.current.style.top = '100px';
+    if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
+    if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
+    if (profileContentRef.current) profileContentRef.current.style.transform = 'translateY(0)';
     if (profileAvatarRef.current) {
+      profileAvatarRef.current.style.setProperty('--profile-avatar-width', '100px');
+      profileAvatarRef.current.style.setProperty('--profile-avatar-height', '100px');
       profileAvatarRef.current.style.width = '100px';
       profileAvatarRef.current.style.height = '100px';
       profileAvatarRef.current.style.borderRadius = '50%';
@@ -1858,9 +1866,12 @@ function ProfilePage() {
   function finishProfileBannerCollapse(event: TransitionEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
+    if (profileHeadRef.current) profileHeadRef.current.style.height = '';
     if (profileHeroRef.current) profileHeroRef.current.style.height = '';
-    if (profileContentRef.current) profileContentRef.current.style.top = '';
+    if (profileContentRef.current) profileContentRef.current.style.transform = '';
     if (profileAvatarRef.current) {
+      profileAvatarRef.current.style.removeProperty('--profile-avatar-width');
+      profileAvatarRef.current.style.removeProperty('--profile-avatar-height');
       profileAvatarRef.current.style.width = '';
       profileAvatarRef.current.style.height = '';
       profileAvatarRef.current.style.borderRadius = '';
@@ -1880,9 +1891,16 @@ function ProfilePage() {
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (!profileBannerExpandedRef.current) return;
     const targetBannerHeight = Math.max(180, profileHeroRef.current?.clientWidth ?? 400);
+    const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
+    if (profileHeadRef.current) profileHeadRef.current.style.height = `${targetBannerHeight}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
-    if (profileContentRef.current) profileContentRef.current.style.top = `${targetBannerHeight}px`;
+    if (profileContentRef.current) {
+      const contentOffset = targetBannerHeight - contentHeight - profileNormalContentTopRef.current;
+      profileContentRef.current.style.transform = `translateY(${contentOffset}px)`;
+    }
     if (profileAvatarRef.current) {
+      profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeroRef.current?.clientWidth ?? 400}px`);
+      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetBannerHeight}px`);
       profileAvatarRef.current.style.height = `${targetBannerHeight}px`;
       const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
       if (avatar) avatar.style.height = '100%';
@@ -1892,6 +1910,17 @@ function ProfilePage() {
   function handleProfileTouchStart(event: TouchEvent<HTMLDivElement>) {
     if ((event.currentTarget.scrollTop || 0) <= 2) {
       profilePullStartRef.current = event.touches[0]?.clientY ?? null;
+      profileNormalHeroHeightRef.current = profileHeroRef.current?.offsetHeight ?? 134;
+      profileNormalHeadHeightRef.current = profileHeadRef.current?.offsetHeight ?? profileNormalHeroHeightRef.current;
+      profileNormalContentTopRef.current = profileContentRef.current?.offsetTop ?? profileNormalHeroHeightRef.current;
+      profileNormalAvatarHeightRef.current = profileAvatarRef.current?.offsetHeight ?? 100;
+      if (profileAvatarRef.current) {
+        profileAvatarRef.current.style.setProperty('--profile-avatar-width', '100px');
+        profileAvatarRef.current.style.setProperty('--profile-avatar-height', '100px');
+      }
+      if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
+      if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
+      if (profileContentRef.current) profileContentRef.current.style.transform = 'translateY(0)';
     } else {
       profilePullStartRef.current = null;
     }
@@ -1917,12 +1946,23 @@ function ProfilePage() {
     profileBannerExpandedRef.current = true;
     const progress = pull / 120;
     const targetBannerHeight = Math.max(180, profileHeroRef.current?.clientWidth ?? 400);
-    const bannerHeight = Math.round(100 + (targetBannerHeight - 100) * progress);
-    if (profileHeroRef.current) profileHeroRef.current.style.height = `${bannerHeight}px`;
-    if (profileContentRef.current) profileContentRef.current.style.top = `${bannerHeight}px`;
+    const targetBannerWidth = profileHeroRef.current?.clientWidth ?? targetBannerHeight;
+    const heroHeight = Math.round(profileNormalHeroHeightRef.current + (targetBannerHeight - profileNormalHeroHeightRef.current) * progress);
+    const headHeight = Math.round(profileNormalHeadHeightRef.current + (targetBannerHeight - profileNormalHeadHeightRef.current) * progress);
+    const avatarWidth = Math.round(100 + (targetBannerWidth - 100) * progress);
+    const avatarHeight = Math.round(profileNormalAvatarHeightRef.current + (targetBannerHeight - profileNormalAvatarHeightRef.current) * progress);
+    const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
+    if (profileHeadRef.current) profileHeadRef.current.style.height = `${headHeight}px`;
+    if (profileHeroRef.current) profileHeroRef.current.style.height = `${heroHeight}px`;
+    if (profileContentRef.current) {
+      const contentOffset = progress * (targetBannerHeight - contentHeight - profileNormalContentTopRef.current);
+      profileContentRef.current.style.transform = `translateY(${contentOffset}px)`;
+    }
     if (profileAvatarRef.current) {
+      profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${avatarWidth}px`);
+      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${avatarHeight}px`);
       profileAvatarRef.current.style.width = '100%';
-      profileAvatarRef.current.style.height = `${bannerHeight}px`;
+      profileAvatarRef.current.style.height = `${heroHeight}px`;
       profileAvatarRef.current.style.borderRadius = '8px';
       profileAvatarRef.current.style.marginLeft = '0';
       profileAvatarRef.current.style.marginRight = '0';
@@ -1995,7 +2035,7 @@ function ProfilePage() {
           </div>}
         </div>
       </header>
-      <div className="tg-profile-head">
+      <div ref={profileHeadRef} className="tg-profile-head">
         <div ref={profileHeroRef} className="tg-profile-hero" onTransitionEnd={finishProfileBannerCollapse}>
           <header className="tg-profile-header">
             <div ref={profileAvatarRef} className="tg-profile-avatar-wrap">
