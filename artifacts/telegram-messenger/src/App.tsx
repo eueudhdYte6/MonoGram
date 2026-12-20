@@ -1845,7 +1845,6 @@ function ProfilePage() {
     if (!profileBannerExpandedRef.current) return;
     profileBannerExpandedRef.current = false;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
-    if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
     if (profileContentRef.current) {
       profileContentRef.current.style.top = `${profileNormalContentTopRef.current}px`;
@@ -1877,7 +1876,6 @@ function ProfilePage() {
   function finishProfileBannerCollapse(event: TransitionEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
-    if (profileHeadRef.current) profileHeadRef.current.style.height = '';
     if (profileHeroRef.current) profileHeroRef.current.style.height = '';
     if (profileContentRef.current) {
       profileContentRef.current.style.top = '';
@@ -1911,7 +1909,6 @@ function ProfilePage() {
     if (!profileBannerExpandedRef.current) return;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
-    if (profileHeadRef.current) profileHeadRef.current.style.height = `${targetBannerHeight}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${targetBannerHeight}px`;
     if (profileContentRef.current) {
       profileContentRef.current.style.top = `${targetBannerHeight - contentHeight}px`;
@@ -1960,6 +1957,7 @@ function ProfilePage() {
   function handleProfileTouchMove(event: TouchEvent<HTMLDivElement>) {
     const start = profilePullStartRef.current;
     if (start === null) return;
+    event.preventDefault();
     const current = event.touches[0]?.clientY ?? start;
     if (profileBannerExpandedRef.current) {
       if (current < start) resetProfilePull();
@@ -1982,7 +1980,6 @@ function ProfilePage() {
     const avatarWidth = Math.round(profileNormalAvatarWidthRef.current + (targetBannerWidth - profileNormalAvatarWidthRef.current) * progress);
     const avatarHeight = Math.round(profileNormalAvatarHeightRef.current + (targetBannerHeight - profileNormalAvatarHeightRef.current) * progress);
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
-    if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${heroHeight}px`;
     if (profileContentRef.current) {
       const contentTop = profileNormalContentTopRef.current
@@ -2043,9 +2040,6 @@ function ProfilePage() {
     onTouchMove={handleProfileTouchMove}
     onTouchEnd={finishProfilePull}
     onTouchCancel={finishProfilePull}
-    onScroll={event => {
-      if (event.currentTarget.scrollTop > 2) resetProfilePull();
-    }}
   >
     <input
       ref={avatarInputRef}
