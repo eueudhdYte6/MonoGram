@@ -1759,6 +1759,7 @@ function ProfilePage() {
   const profileActionsRef = useRef<HTMLDivElement>(null);
   const profileToolbarTitleRef = useRef<HTMLHeadingElement>(null);
   const profilePullStartRef = useRef<number | null>(null);
+  const profilePullLastYRef = useRef<number | null>(null);
   const profilePullRef = useRef(0);
   const profileBannerExpandedRef = useRef(false);
   const profileNormalHeroHeightRef = useRef(0);
@@ -1907,7 +1908,10 @@ function ProfilePage() {
   function finishProfilePull(event: TouchEvent<HTMLDivElement>) {
     const end = event.changedTouches[0]?.clientY ?? null;
     const start = profilePullStartRef.current;
-    if (profileBannerExpandedRef.current && start !== null && end !== null && end < start) {
+    const last = profilePullLastYRef.current;
+    const shouldCollapse = event.type === 'touchcancel'
+      || (start !== null && ((end !== null && end < start) || (last !== null && last < start)));
+    if (profileBannerExpandedRef.current && shouldCollapse) {
       resetProfilePull();
       return;
     }
@@ -1947,6 +1951,7 @@ function ProfilePage() {
     }
     if (profileBannerExpandedRef.current || (event.currentTarget.scrollTop || 0) <= 2) {
       profilePullStartRef.current = event.touches[0]?.clientY ?? null;
+      profilePullLastYRef.current = profilePullStartRef.current;
       if (!profileBannerExpandedRef.current) {
         profileNormalHeroHeightRef.current = profileHeroRef.current?.offsetHeight ?? 134;
         profileNormalHeadHeightRef.current = profileHeadRef.current?.offsetHeight ?? profileNormalHeroHeightRef.current;
@@ -1968,6 +1973,7 @@ function ProfilePage() {
     if (start === null) return;
     event.preventDefault();
     const current = event.touches[0]?.clientY ?? start;
+    profilePullLastYRef.current = current;
     if (profileBannerExpandedRef.current) {
       if (current < start) resetProfilePull();
       return;
