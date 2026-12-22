@@ -2135,7 +2135,7 @@ function ProfilePage() {
         - (height - profileNormalAvatarHeightRef.current) / 2;
       avatarWrap.style.transformOrigin = 'center center';
       avatarWrap.style.transform = `translate(-50%, ${translateY}px) scale(${scaleX}, ${scaleY})`;
-      avatarWrap.style.clipPath = 'ellipse(50% 50% at 50% 50%)';
+      avatarWrap.style.clipPath = 'inset(0 round 50%)';
       void avatarWrap.offsetWidth;
       requestAnimationFrame(() => {
         if (!profileBannerExpandedRef.current) return;
