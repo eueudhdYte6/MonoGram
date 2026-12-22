@@ -723,16 +723,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   border-radius: inherit;
-  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  background: rgba(0,0,0,.18);
+  filter: blur(9px);
   opacity: 0;
   transition: opacity .32s ease;
   pointer-events: none;
 }
 .tg-profile-actions button {
   position: relative;
-  isolation: isolate;
+  isolation: auto;
 }
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button {
   background: #fff !important;
