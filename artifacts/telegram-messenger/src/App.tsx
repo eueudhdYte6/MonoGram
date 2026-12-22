@@ -1993,7 +1993,7 @@ function ProfilePage() {
         profileContentRef.current.style.bottom = 'auto';
       }
       if (profileAvatarRef.current) {
-        profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
+        profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${(profileHeadRef.current?.clientWidth ?? 400) + 32}px`);
         profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
         profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
         const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
@@ -2090,7 +2090,7 @@ function ProfilePage() {
     const progress = 1;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const targetPhotoHeight = targetBannerHeight - 8;
-    const targetBannerWidth = profileHeadRef.current?.clientWidth ?? targetBannerHeight;
+    const targetBannerWidth = (profileHeadRef.current?.clientWidth ?? targetBannerHeight) + 32;
     const heroHeight = Math.round(profileNormalHeroHeightRef.current + (targetBannerHeight - profileNormalHeroHeightRef.current) * progress);
     const avatarWidth = Math.round(profileNormalAvatarWidthRef.current + (targetBannerWidth - profileNormalAvatarWidthRef.current) * progress);
     const avatarHeight = Math.round(profileNormalAvatarHeightRef.current + (targetPhotoHeight - profileNormalAvatarHeightRef.current) * progress);
