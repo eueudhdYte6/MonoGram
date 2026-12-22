@@ -1944,32 +1944,6 @@ function ProfilePage() {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
     profilePageRef.current?.classList.remove('tg-profile-collapsing');
-    if (profileHeadRef.current) profileHeadRef.current.style.height = '';
-    if (profileHeroRef.current) profileHeroRef.current.style.height = '';
-    if (profileContentRef.current) {
-      profileContentRef.current.style.top = '';
-      profileContentRef.current.style.bottom = '';
-    }
-    if (profileActionsRef.current) profileActionsRef.current.style.transform = '';
-    if (profileToolbarTitleRef.current) {
-      profileToolbarTitleRef.current.style.opacity = '';
-      profileToolbarTitleRef.current.style.transform = '';
-    }
-    if (profileAvatarRef.current) {
-      profileAvatarRef.current.style.removeProperty('--profile-avatar-width');
-      profileAvatarRef.current.style.removeProperty('--profile-avatar-height');
-      profileAvatarRef.current.style.width = '';
-      profileAvatarRef.current.style.height = '';
-      profileAvatarRef.current.style.borderRadius = '';
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) {
-        avatar.style.width = '';
-        avatar.style.height = '';
-        avatar.style.borderRadius = '';
-        avatar.style.objectPosition = '';
-        avatar.style.opacity = '';
-      }
-    }
   }
 
   function finishProfilePull(event: TouchEvent<HTMLDivElement>) {
