@@ -1757,7 +1757,6 @@ function ProfilePage() {
   const profileHeadRef = useRef<HTMLDivElement>(null);
   const profileHeroRef = useRef<HTMLDivElement>(null);
   const profileAvatarRef = useRef<HTMLDivElement>(null);
-  const profileAvatarCollapseTargetRef = useRef<HTMLDivElement>(null);
   const profileContentRef = useRef<HTMLDivElement>(null);
   const profileActionsRef = useRef<HTMLDivElement>(null);
   const profileToolbarTitleRef = useRef<HTMLHeadingElement>(null);
@@ -1928,7 +1927,6 @@ function ProfilePage() {
       const scaleY = profileNormalAvatarHeightRef.current / height;
       profileAvatarRef.current.style.transformOrigin = 'top center';
       profileAvatarRef.current.style.transform = `translate(-50%, ${profileNormalAvatarTopRef.current}px) scale(${scaleX}, ${scaleY})`;
-      profileAvatarRef.current.style.opacity = '0';
     }
   }
 
@@ -1957,7 +1955,6 @@ function ProfilePage() {
       profileAvatarRef.current.style.borderRadius = '';
       profileAvatarRef.current.style.transform = '';
       profileAvatarRef.current.style.transformOrigin = '';
-      profileAvatarRef.current.style.opacity = '';
       const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
       if (avatar) {
         avatar.style.width = '';
@@ -2051,11 +2048,6 @@ function ProfilePage() {
         if (profileAvatarRef.current && profileHeadRef.current) {
           profileNormalAvatarTopRef.current = profileAvatarRef.current.getBoundingClientRect().top
             - profileHeadRef.current.getBoundingClientRect().top;
-        }
-        if (profileAvatarCollapseTargetRef.current) {
-          profileAvatarCollapseTargetRef.current.style.top = `${profileNormalAvatarTopRef.current}px`;
-          profileAvatarCollapseTargetRef.current.style.width = `${profileNormalAvatarWidthRef.current}px`;
-          profileAvatarCollapseTargetRef.current.style.height = `${profileNormalAvatarHeightRef.current}px`;
         }
         profileNormalContentTopRef.current = profileContentRef.current?.offsetTop ?? profileNormalHeroHeightRef.current;
       }
@@ -2193,9 +2185,6 @@ function ProfilePage() {
         <div ref={profileHeroRef} className="tg-profile-hero">
           <header className="tg-profile-header">
             <div ref={profileAvatarRef} className="tg-profile-avatar-wrap" onTransitionEnd={finishProfileBannerCollapse}>
-              <Avatar profile={displayedProfile} size="lg"/>
-            </div>
-            <div ref={profileAvatarCollapseTargetRef} className="tg-profile-avatar-collapse-target" aria-hidden="true">
               <Avatar profile={displayedProfile} size="lg"/>
             </div>
           </header>
