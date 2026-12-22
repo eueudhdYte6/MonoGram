@@ -1940,6 +1940,7 @@ function ProfilePage() {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
     profilePageRef.current?.classList.remove('tg-profile-collapsing');
+    setProfilePhotoTextContrastActive(false);
     if (profileHeadRef.current) profileHeadRef.current.style.height = '';
     if (profileHeroRef.current) profileHeroRef.current.style.height = '';
     if (profileContentRef.current) {
@@ -1975,7 +1976,6 @@ function ProfilePage() {
     const shouldCollapse = event.type === 'touchcancel'
       || (start !== null && ((end !== null && end < start) || (last !== null && last < start)));
     if (profileBannerExpandedRef.current && shouldCollapse) {
-      setProfilePhotoTextContrastActive(false);
       resetProfilePull();
       return;
     }
