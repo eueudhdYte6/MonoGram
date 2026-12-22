@@ -738,6 +738,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tg-profile-actions:not(.tg-profile-actions--expanded) button span {
   color: #25313d;
 }
+.tg-profile-actions--expanded button {
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button span {
   color: #25313d;
 }
