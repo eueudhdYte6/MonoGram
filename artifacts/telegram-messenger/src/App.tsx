@@ -1944,32 +1944,6 @@ function ProfilePage() {
     if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
     profilePageRef.current?.classList.remove('tg-profile-collapsing');
-    if (profileHeadRef.current) profileHeadRef.current.style.height = '';
-    if (profileHeroRef.current) profileHeroRef.current.style.height = '';
-    if (profileContentRef.current) {
-      profileContentRef.current.style.top = '';
-      profileContentRef.current.style.bottom = '';
-    }
-    if (profileActionsRef.current) profileActionsRef.current.style.transform = '';
-    if (profileToolbarTitleRef.current) {
-      profileToolbarTitleRef.current.style.opacity = '';
-      profileToolbarTitleRef.current.style.transform = '';
-    }
-    if (profileAvatarRef.current) {
-      profileAvatarRef.current.style.removeProperty('--profile-avatar-width');
-      profileAvatarRef.current.style.removeProperty('--profile-avatar-height');
-      profileAvatarRef.current.style.width = '';
-      profileAvatarRef.current.style.height = '';
-      profileAvatarRef.current.style.borderRadius = '';
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) {
-        avatar.style.width = '';
-        avatar.style.height = '';
-        avatar.style.borderRadius = '';
-        avatar.style.objectPosition = '';
-        avatar.style.opacity = '';
-      }
-    }
   }
 
   function finishProfilePull(event: TouchEvent<HTMLDivElement>) {
@@ -1993,7 +1967,7 @@ function ProfilePage() {
         profileContentRef.current.style.bottom = 'auto';
       }
       if (profileAvatarRef.current) {
-        profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${(profileHeadRef.current?.clientWidth ?? 400) + 32}px`);
+        profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
         profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
         profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
         const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
@@ -2090,7 +2064,7 @@ function ProfilePage() {
     const progress = 1;
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const targetPhotoHeight = targetBannerHeight - 8;
-    const targetBannerWidth = (profileHeadRef.current?.clientWidth ?? targetBannerHeight) + 32;
+    const targetBannerWidth = profileHeadRef.current?.clientWidth ?? targetBannerHeight;
     const heroHeight = Math.round(profileNormalHeroHeightRef.current + (targetBannerHeight - profileNormalHeroHeightRef.current) * progress);
     const avatarWidth = Math.round(profileNormalAvatarWidthRef.current + (targetBannerWidth - profileNormalAvatarWidthRef.current) * progress);
     const avatarHeight = Math.round(profileNormalAvatarHeightRef.current + (targetPhotoHeight - profileNormalAvatarHeightRef.current) * progress);
