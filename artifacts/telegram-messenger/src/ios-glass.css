@@ -719,6 +719,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   appearance: none; -webkit-tap-highlight-color: transparent;
   transition: transform .15s, background-color .32s ease, box-shadow .32s ease, color .32s ease, backdrop-filter .32s ease;
 }
+.tg-profile-actions button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  opacity: 0;
+  transition: opacity .32s ease;
+  pointer-events: none;
+}
+.tg-profile-actions button {
+  position: relative;
+  isolation: isolate;
+}
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button {
   background: #fff !important;
   background-color: #fff !important;
@@ -738,8 +753,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tg-profile-actions:not(.tg-profile-actions--expanded) button span {
   color: #25313d;
 }
-.tg-profile-actions--expanded button {
-  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+.tg-profile-actions--expanded button::before {
+  opacity: 1;
 }
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button span {
   color: #25313d;
