@@ -1763,6 +1763,7 @@ function ProfilePage() {
   const profilePullStartRef = useRef<number | null>(null);
   const profilePullLastYRef = useRef<number | null>(null);
   const profilePullRef = useRef(0);
+  const profileCollapseCleanupTimerRef = useRef<number | null>(null);
   const profileBannerExpandedRef = useRef(false);
   const profileNormalHeroHeightRef = useRef(0);
   const profileNormalHeadHeightRef = useRef(0);
@@ -1774,6 +1775,11 @@ function ProfilePage() {
   const profile = query.data;
   const displayedProfile = profile && avatarPreview ? { ...profile, avatarUrl: avatarPreview } : profile;
   const initialized = useRef('');
+  useEffect(() => () => {
+    if (profileCollapseCleanupTimerRef.current !== null) {
+      window.clearTimeout(profileCollapseCleanupTimerRef.current);
+    }
+  }, []);
   useEffect(() => {
     if (!avatarPreview) return;
     return () => URL.revokeObjectURL(avatarPreview);
@@ -1921,17 +1927,38 @@ function ProfilePage() {
       profileToolbarTitleRef.current.style.transform = 'translateY(0)';
     }
     if (profileAvatarRef.current) {
+      profileAvatarRef.current.style.transition = '';
+      profileAvatarRef.current.style.clipPath = '';
       const width = profileAvatarRef.current.offsetWidth;
       const height = profileAvatarRef.current.offsetHeight;
       const scaleX = profileNormalAvatarWidthRef.current / width;
       const scaleY = profileNormalAvatarHeightRef.current / height;
-      profileAvatarRef.current.style.transformOrigin = 'top center';
-      profileAvatarRef.current.style.transform = `translate(-50%, ${profileNormalAvatarTopRef.current}px) scale(${scaleX}, ${scaleY})`;
+      const translateY = profileNormalAvatarTopRef.current
+        - (height - profileNormalAvatarHeightRef.current) / 2;
+      profileAvatarRef.current.style.transformOrigin = 'center center';
+      profileAvatarRef.current.style.transform = `translate(-50%, ${translateY}px) scale(${scaleX}, ${scaleY})`;
     }
+    if (profileCollapseCleanupTimerRef.current !== null) {
+      window.clearTimeout(profileCollapseCleanupTimerRef.current);
+    }
+    profileCollapseCleanupTimerRef.current = window.setTimeout(() => {
+      profileCollapseCleanupTimerRef.current = null;
+      if (!profileBannerExpandedRef.current) completeProfileBannerCollapse();
+    }, 350);
   }
 
   function finishProfileBannerCollapse(event: TransitionEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.propertyName !== 'transform' || profileBannerExpandedRef.current) return;
+    completeProfileBannerCollapse();
+  }
+
+  function completeProfileBannerCollapse() {
+    if (profileCollapseCleanupTimerRef.current !== null) {
+      window.clearTimeout(profileCollapseCleanupTimerRef.current);
+      profileCollapseCleanupTimerRef.current = null;
+    }
+    const avatarWrap = profileAvatarRef.current;
+    if (avatarWrap) avatarWrap.style.transition = 'none';
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
     profilePageRef.current?.classList.remove('tg-profile-collapsing');
     setProfilePhotoTextContrastActive(false);
@@ -1947,22 +1974,14 @@ function ProfilePage() {
       profileToolbarTitleRef.current.style.opacity = '';
       profileToolbarTitleRef.current.style.transform = '';
     }
-    if (profileAvatarRef.current) {
-      profileAvatarRef.current.style.removeProperty('--profile-avatar-width');
-      profileAvatarRef.current.style.removeProperty('--profile-avatar-height');
-      profileAvatarRef.current.style.width = '';
-      profileAvatarRef.current.style.height = '';
-      profileAvatarRef.current.style.borderRadius = '';
-      profileAvatarRef.current.style.transform = '';
-      profileAvatarRef.current.style.transformOrigin = '';
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) {
-        avatar.style.width = '';
-        avatar.style.height = '';
-        avatar.style.borderRadius = '';
-        avatar.style.objectPosition = '';
-        avatar.style.opacity = '';
-      }
+    if (avatarWrap) {
+      avatarWrap.style.removeProperty('--profile-avatar-width');
+      avatarWrap.style.removeProperty('--profile-avatar-height');
+      avatarWrap.style.transform = '';
+      avatarWrap.style.transformOrigin = '';
+      avatarWrap.style.clipPath = '';
+      void avatarWrap.offsetWidth;
+      avatarWrap.style.transition = '';
     }
   }
 
@@ -1989,13 +2008,6 @@ function ProfilePage() {
       if (profileAvatarRef.current) {
         profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
         profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
-        profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
-        const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-        if (avatar) {
-          avatar.style.width = '100%';
-          avatar.style.height = '100%';
-          avatar.style.borderRadius = '0';
-        }
       }
     }
     profilePullStartRef.current = null;
@@ -2026,9 +2038,6 @@ function ProfilePage() {
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileHeadRef.current?.clientWidth ?? 400}px`);
       profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${targetPhotoHeight}px`);
-      profileAvatarRef.current.style.height = `${targetPhotoHeight}px`;
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) avatar.style.height = '100%';
     }
   }
 
@@ -2081,6 +2090,11 @@ function ProfilePage() {
       resetProfilePull();
       return;
     }
+    if (profileCollapseCleanupTimerRef.current !== null) {
+      window.clearTimeout(profileCollapseCleanupTimerRef.current);
+      profileCollapseCleanupTimerRef.current = null;
+    }
+    if (profileAvatarRef.current) profileAvatarRef.current.style.transition = 'none';
     event.currentTarget.classList.add('tg-profile-pulling');
     event.currentTarget.classList.add('tg-profile-banner-expanded');
     setProfilePhotoTextContrastActive(false);
@@ -2109,19 +2123,26 @@ function ProfilePage() {
       profileToolbarTitleRef.current.style.opacity = `${Math.max(0, 1 - progress)}`;
       profileToolbarTitleRef.current.style.transform = `translateY(${-8 * progress}px)`;
     }
-    if (profileAvatarRef.current) {
-      profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${avatarWidth}px`);
-      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${avatarHeight}px`);
-      profileAvatarRef.current.style.width = '100%';
-      profileAvatarRef.current.style.height = `${heroHeight}px`;
-      profileAvatarRef.current.style.borderRadius = '0';
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) {
-        avatar.style.width = '100%';
-        avatar.style.height = '100%';
-        avatar.style.borderRadius = '0';
-        avatar.style.objectPosition = '50% 50%';
-      }
+    const avatarWrap = profileAvatarRef.current;
+    if (avatarWrap) {
+      avatarWrap.style.setProperty('--profile-avatar-width', `${avatarWidth}px`);
+      avatarWrap.style.setProperty('--profile-avatar-height', `${avatarHeight}px`);
+      const width = avatarWrap.offsetWidth;
+      const height = avatarWrap.offsetHeight;
+      const scaleX = profileNormalAvatarWidthRef.current / width;
+      const scaleY = profileNormalAvatarHeightRef.current / height;
+      const translateY = profileNormalAvatarTopRef.current
+        - (height - profileNormalAvatarHeightRef.current) / 2;
+      avatarWrap.style.transformOrigin = 'center center';
+      avatarWrap.style.transform = `translate(-50%, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+      avatarWrap.style.clipPath = 'ellipse(50% 50% at 50% 50%)';
+      void avatarWrap.offsetWidth;
+      requestAnimationFrame(() => {
+        if (!profileBannerExpandedRef.current) return;
+        avatarWrap.style.transition = '';
+        avatarWrap.style.transform = 'translate(-50%, 0px) scale(1, 1)';
+        avatarWrap.style.clipPath = '';
+      });
     }
   }
 
