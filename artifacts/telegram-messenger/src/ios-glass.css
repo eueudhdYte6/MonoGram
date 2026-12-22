@@ -717,7 +717,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   color: #fff;
   -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); box-shadow: none;
   appearance: none; -webkit-tap-highlight-color: transparent;
-  filter: none;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,0));
   transition: transform .15s, background-color .32s ease, box-shadow .32s ease, color .32s ease, backdrop-filter .32s ease, filter .32s ease;
 }
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button {
