@@ -722,18 +722,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tg-profile-actions button::before {
   content: '';
   position: absolute;
-  inset: 0;
-  z-index: 0;
+  inset: -5px;
+  z-index: -1;
   border-radius: inherit;
-  background: rgba(0,0,0,.18);
-  filter: blur(9px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
   opacity: 0;
+  transform: translateZ(0);
   transition: opacity .32s ease;
+  will-change: opacity;
   pointer-events: none;
 }
 .tg-profile-actions button {
   position: relative;
-  isolation: auto;
+  isolation: isolate;
 }
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button {
   background: #fff !important;
