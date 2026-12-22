@@ -1757,6 +1757,7 @@ function ProfilePage() {
   const profileHeadRef = useRef<HTMLDivElement>(null);
   const profileHeroRef = useRef<HTMLDivElement>(null);
   const profileAvatarRef = useRef<HTMLDivElement>(null);
+  const profileAvatarCollapseTargetRef = useRef<HTMLDivElement>(null);
   const profileContentRef = useRef<HTMLDivElement>(null);
   const profileActionsRef = useRef<HTMLDivElement>(null);
   const profileToolbarTitleRef = useRef<HTMLHeadingElement>(null);
@@ -1768,6 +1769,7 @@ function ProfilePage() {
   const profileNormalHeadHeightRef = useRef(0);
   const profileNormalAvatarWidthRef = useRef(0);
   const profileNormalAvatarHeightRef = useRef(0);
+  const profileNormalAvatarTopRef = useRef(0);
   const profileNormalContentTopRef = useRef(0);
   const form = useForm<{username:string;avatarUrl:string}>({defaultValues:{username:'',avatarUrl:''}});
   const profile = query.data;
@@ -1906,47 +1908,41 @@ function ProfilePage() {
     profileBannerExpandedRef.current = false;
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     profilePageRef.current?.classList.add('tg-profile-collapsing');
-    setProfilePhotoTextContrastActive(false);
     if (profileActionsRef.current) {
       profileActionsRef.current.style.setProperty('--profile-shadow-opacity', '0');
     }
-    if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
-    if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
-    if (profileContentRef.current) {
-      profileContentRef.current.style.top = `${profileNormalContentTopRef.current}px`;
-      profileContentRef.current.style.bottom = 'auto';
+    if (profileContentRef.current && profileHeadRef.current) {
+      const currentTop = profileContentRef.current.getBoundingClientRect().top
+        - profileHeadRef.current.getBoundingClientRect().top;
+      profileContentRef.current.style.transform = `translateY(${profileNormalContentTopRef.current - currentTop}px)`;
     }
-    if (profileActionsRef.current) profileActionsRef.current.style.transform = '';
+    if (profileActionsRef.current) profileActionsRef.current.style.transform = 'translateY(0)';
     if (profileToolbarTitleRef.current) {
       profileToolbarTitleRef.current.style.opacity = '1';
-      profileToolbarTitleRef.current.style.transform = '';
+      profileToolbarTitleRef.current.style.transform = 'translateY(0)';
     }
     if (profileAvatarRef.current) {
-      profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileNormalAvatarWidthRef.current}px`);
-      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${profileNormalAvatarHeightRef.current}px`);
-      profileAvatarRef.current.style.width = `${profileNormalAvatarWidthRef.current}px`;
-      profileAvatarRef.current.style.height = `${profileNormalAvatarHeightRef.current}px`;
-      profileAvatarRef.current.style.borderRadius = '50%';
-      profileAvatarRef.current.style.marginLeft = '';
-      profileAvatarRef.current.style.marginRight = '';
-      const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
-      if (avatar) {
-        avatar.style.width = '100%';
-        avatar.style.height = '100%';
-        avatar.style.borderRadius = '50%';
-        avatar.style.objectPosition = '';
-        avatar.style.opacity = '1';
-      }
+      const width = profileAvatarRef.current.offsetWidth;
+      const height = profileAvatarRef.current.offsetHeight;
+      const scaleX = profileNormalAvatarWidthRef.current / width;
+      const scaleY = profileNormalAvatarHeightRef.current / height;
+      profileAvatarRef.current.style.transformOrigin = 'top center';
+      profileAvatarRef.current.style.transform = `translate(-50%, ${profileNormalAvatarTopRef.current}px) scale(${scaleX}, ${scaleY})`;
+      profileAvatarRef.current.style.opacity = '0';
     }
   }
 
   function finishProfileBannerCollapse(event: TransitionEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget || event.propertyName !== 'height' || profileBannerExpandedRef.current) return;
+    if (event.target !== event.currentTarget || event.propertyName !== 'transform' || profileBannerExpandedRef.current) return;
     profilePageRef.current?.classList.remove('tg-profile-banner-expanded');
     profilePageRef.current?.classList.remove('tg-profile-collapsing');
+    setProfilePhotoTextContrastActive(false);
+    if (profileHeadRef.current) profileHeadRef.current.style.height = '';
+    if (profileHeroRef.current) profileHeroRef.current.style.height = '';
     if (profileContentRef.current) {
       profileContentRef.current.style.top = '';
       profileContentRef.current.style.bottom = '';
+      profileContentRef.current.style.transform = '';
     }
     if (profileActionsRef.current) profileActionsRef.current.style.transform = '';
     if (profileToolbarTitleRef.current) {
@@ -1959,6 +1955,9 @@ function ProfilePage() {
       profileAvatarRef.current.style.width = '';
       profileAvatarRef.current.style.height = '';
       profileAvatarRef.current.style.borderRadius = '';
+      profileAvatarRef.current.style.transform = '';
+      profileAvatarRef.current.style.transformOrigin = '';
+      profileAvatarRef.current.style.opacity = '';
       const avatar = profileAvatarRef.current.querySelector<HTMLElement>('.avatar');
       if (avatar) {
         avatar.style.width = '';
@@ -2049,6 +2048,15 @@ function ProfilePage() {
         profileNormalHeadHeightRef.current = profileHeadRef.current?.offsetHeight ?? profileNormalHeroHeightRef.current;
         profileNormalAvatarWidthRef.current = profileAvatarRef.current?.offsetWidth ?? 100;
         profileNormalAvatarHeightRef.current = profileAvatarRef.current?.offsetHeight ?? 100;
+        if (profileAvatarRef.current && profileHeadRef.current) {
+          profileNormalAvatarTopRef.current = profileAvatarRef.current.getBoundingClientRect().top
+            - profileHeadRef.current.getBoundingClientRect().top;
+        }
+        if (profileAvatarCollapseTargetRef.current) {
+          profileAvatarCollapseTargetRef.current.style.top = `${profileNormalAvatarTopRef.current}px`;
+          profileAvatarCollapseTargetRef.current.style.width = `${profileNormalAvatarWidthRef.current}px`;
+          profileAvatarCollapseTargetRef.current.style.height = `${profileNormalAvatarHeightRef.current}px`;
+        }
         profileNormalContentTopRef.current = profileContentRef.current?.offsetTop ?? profileNormalHeroHeightRef.current;
       }
     } else {
@@ -2182,9 +2190,12 @@ function ProfilePage() {
         </div>
       </header>
       <div ref={profileHeadRef} className="tg-profile-head">
-        <div ref={profileHeroRef} className="tg-profile-hero" onTransitionEnd={finishProfileBannerCollapse}>
+        <div ref={profileHeroRef} className="tg-profile-hero">
           <header className="tg-profile-header">
-            <div ref={profileAvatarRef} className="tg-profile-avatar-wrap">
+            <div ref={profileAvatarRef} className="tg-profile-avatar-wrap" onTransitionEnd={finishProfileBannerCollapse}>
+              <Avatar profile={displayedProfile} size="lg"/>
+            </div>
+            <div ref={profileAvatarCollapseTargetRef} className="tg-profile-avatar-collapse-target" aria-hidden="true">
               <Avatar profile={displayedProfile} size="lg"/>
             </div>
           </header>
