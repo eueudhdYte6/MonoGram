@@ -262,6 +262,12 @@ a { color:inherit; text-decoration:none; }
   filter: none !important;
   transform: none !important;
 }
+.tg-profile-page.tg-profile-collapsing .tg-profile-avatar-wrap > .avatar {
+  width: 100px !important;
+  height: 100px !important;
+  border-radius: 50% !important;
+  object-position: 50% 50%;
+}
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap > .avatar img {
   image-rendering: auto;
   filter: none;
