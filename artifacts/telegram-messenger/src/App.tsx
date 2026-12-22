@@ -1907,6 +1907,9 @@ function ProfilePage() {
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     profilePageRef.current?.classList.add('tg-profile-collapsing');
     setProfilePhotoTextContrastActive(false);
+    if (profileActionsRef.current) {
+      profileActionsRef.current.style.setProperty('--profile-shadow-opacity', '0');
+    }
     if (profileHeadRef.current) profileHeadRef.current.style.height = `${profileNormalHeadHeightRef.current}px`;
     if (profileHeroRef.current) profileHeroRef.current.style.height = `${profileNormalHeroHeightRef.current}px`;
     if (profileContentRef.current) {
@@ -2006,6 +2009,9 @@ function ProfilePage() {
     if (profilePageRef.current) profilePageRef.current.classList.remove('tg-profile-pulling');
     if (!profileBannerExpandedRef.current) return;
     setProfilePhotoTextContrastActive(true);
+    if (profileActionsRef.current) {
+      profileActionsRef.current.style.setProperty('--profile-shadow-opacity', '1');
+    }
     const targetBannerHeight = profileNormalHeadHeightRef.current;
     const targetPhotoHeight = targetBannerHeight - 8;
     const contentHeight = profileContentRef.current?.offsetHeight ?? 0;
