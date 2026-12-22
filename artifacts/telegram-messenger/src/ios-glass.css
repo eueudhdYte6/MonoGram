@@ -726,7 +726,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   z-index: -1;
   border-radius: inherit;
   box-shadow: 0 6px 18px rgba(0,0,0,.2);
-  opacity: 0;
+  opacity: var(--profile-shadow-opacity, 0);
   transform: translateZ(0);
   transition: opacity .32s ease;
   will-change: opacity;
@@ -754,9 +754,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .tg-profile-actions:not(.tg-profile-actions--expanded) button span {
   color: #25313d;
-}
-.tg-profile-actions--expanded button::before {
-  opacity: 1;
 }
 .tg-profile-page:not(.tg-profile-banner-expanded) .tg-profile-actions button span {
   color: #25313d;
