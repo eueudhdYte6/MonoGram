@@ -250,7 +250,11 @@ a { color:inherit; text-decoration:none; }
   border-radius: 50% !important;
 }
 .tg-profile-avatar-wrap > .avatar {
-  transition: width .32s cubic-bezier(.2,.75,.25,1), height .32s cubic-bezier(.2,.75,.25,1), border-radius .32s cubic-bezier(.2,.75,.25,1);
+  opacity: 1 !important;
+  transition: width .32s cubic-bezier(.2,.75,.25,1), height .32s cubic-bezier(.2,.75,.25,1), border-radius .32s cubic-bezier(.2,.75,.25,1), opacity .32s ease;
+}
+.tg-profile-avatar-wrap > .avatar img {
+  opacity: 1 !important;
 }
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap > .avatar {
   width: 100% !important;
