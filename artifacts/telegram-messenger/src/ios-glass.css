@@ -29,6 +29,7 @@
   --glass-border: rgba(255, 255, 255, .76);
   --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 -1px 0 rgba(255, 255, 255, .3);
   --glass-shadow: 0 12px 38px rgba(30, 48, 80, .17);
+  --glass-action-shadow: 0 6px 18px rgba(30, 48, 80, .12), inset 0 1px 0 rgba(255, 255, 255, .24);
   --glass-card: rgba(255, 255, 255, .6);
   --tint: rgba(51, 144, 236, .15);
   --hover: rgba(70, 90, 120, .08);
@@ -60,6 +61,7 @@
     --glass-border: rgba(255, 255, 255, .22);
     --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(255, 255, 255, .07);
     --glass-shadow: 0 10px 36px rgba(0, 0, 0, .38);
+    --glass-action-shadow: 0 6px 18px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .16);
     --glass-card: rgba(30, 42, 58, .58);
     --tint: rgba(74, 163, 240, .2);
     --hover: rgba(255, 255, 255, .07);
@@ -2468,4 +2470,29 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   border: 1px solid rgba(255, 255, 255, .5);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
+}
+
+.glass {
+  color: var(--text);
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .15);
+  box-shadow: var(--glass-action-shadow);
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -4px;
+}
+.glass.glass-circle {
+  border-radius: 50%;
+}
+.glass.glass-capsule {
+  border-radius: 999px;
+}
+.glass.glass-circle:hover {
+  background: rgba(255, 255, 255, .2);
 }

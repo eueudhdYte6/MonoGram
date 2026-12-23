@@ -493,7 +493,7 @@ function ImageViewer({ sources, initialIndex, onClose }: { sources: string[]; in
       }}
       onPointerCancel={() => { gestureStartRef.current = null; }}
     >
-      <button type="button" className="message-image-viewer-close" onClick={onClose} aria-label="Закрыть"><X size={22}/></button>
+      <button type="button" className="message-image-viewer-close glass glass-circle" onClick={onClose} aria-label="Закрыть"><X size={22}/></button>
       {failed ? <span className="message-image-viewer-error">Не удалось загрузить фото</span> : loadedImage?.src === source
         ? <img src={loadedImage.url} alt={`Фото ${index + 1} из ${sources.length}`} />
         : <LoaderCircle className="spin" size={28}/>}
@@ -685,7 +685,7 @@ function Navigation({ profile, hidden = false, unreadChatsCount = 0, showUnreadB
     { href: '/settings', label: 'Настройки', testId: 'settings', icon: Settings2 },
     { href: '/profile', label: 'Профиль', testId: 'my-profile', icon: UserRound },
   ];
-  return <nav className={`mono-tabbar glass-surface ${hidden ? 'mono-tabbar--hidden' : ''}`} aria-label="Главная навигация">
+  return <nav className={`mono-tabbar glass glass-capsule ${hidden ? 'mono-tabbar--hidden' : ''}`} aria-label="Главная навигация">
     {links.map(({ href, label, testId, icon: Icon }) => {
       const active = href === '/'
         ? path === '/' || path.startsWith('/chat/')
@@ -1317,7 +1317,7 @@ function ChatWorkspace() {
           <h1>Чаты</h1>
           <div className="chat-header-actions" ref={chatMenuRef}>
             <button
-              className="chat-menu-button"
+              className="chat-menu-button glass glass-circle"
               type="button"
               onClick={() => {
                 setSearchHidden(false);
@@ -1330,7 +1330,7 @@ function ChatWorkspace() {
               <Search size={21}/>
             </button>
             <button
-              className="chat-menu-button"
+              className="chat-menu-button glass glass-circle"
               type="button"
               onClick={() => setShowChatMenu(value => !value)}
               title="Меню чатов"
@@ -1429,11 +1429,11 @@ function ChatWorkspace() {
     <section className="chat-stage">
       {current ? <>
          <header className="chat-topbar glass-surface" ref={conversationDetailsRef}>
-          <button className="mobile-back" onClick={() => setPath('/')} aria-label="Назад к перепискам" data-testid="button-back-chats"><ArrowLeft size={19}/></button>
+          <button className="mobile-back glass glass-circle" onClick={() => setPath('/')} aria-label="Назад к перепискам" data-testid="button-back-chats"><ArrowLeft size={19}/></button>
           <div className="chat-topbar-center">
             <div className="chat-top-person"><b>{current.person.displayName}</b><span className={peerIsTyping ? 'chat-typing-status' : isUserOnline(current.person.lastSeen) ? 'presence-online' : ''}>{peerIsTyping ? 'печатает…' : userPresenceLabel(current.person.lastSeen)}</span></div>
           </div>
-          <button className="quiet-icon chat-top-avatar" onClick={() => setShowConversationDetails(value => !value)} aria-label="Информация о собеседнике" aria-expanded={showConversationDetails} data-testid="button-conversation-options"><Avatar profile={current.person} size="sm"/></button>
+          <button className="quiet-icon glass glass-circle chat-top-avatar" onClick={() => setShowConversationDetails(value => !value)} aria-label="Информация о собеседнике" aria-expanded={showConversationDetails} data-testid="button-conversation-options"><Avatar profile={current.person} size="sm"/></button>
           {showConversationDetails && <div className="conversation-details">
             <b>{current.person.displayName}</b><span>{profileIdentifier(current.person)}</span>
             {current.person.bio && <p>{current.person.bio}</p>}
@@ -1488,12 +1488,12 @@ function ChatWorkspace() {
            </div>}
            <div className="composer-main">
              <input ref={imageInputRef} className="composer-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={selectImage} aria-label="Выбрать фото"/>
-             <button className="composer-attach" type="button" aria-label="Прикрепить фото" title="Прикрепить фото" onClick={() => imageInputRef.current?.click()} disabled={sendMessage.isPending || uploadingImage} data-testid="button-attach-photo"><ImagePlus size={21}/></button>
+             <button className="composer-attach glass glass-circle" type="button" aria-label="Прикрепить фото" title="Прикрепить фото" onClick={() => imageInputRef.current?.click()} disabled={sendMessage.isPending || uploadingImage} data-testid="button-attach-photo"><ImagePlus size={21}/></button>
              <div className="composer-entry">
               <textarea ref={composerInputRef} aria-label="Текст сообщения" value={draft} onChange={e => updateDraft(e.currentTarget.value)} onBlur={() => stopTyping()} onKeyDown={e => { if (preferences.sendMessageOnEnter && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder={pendingImages.length ? 'Подпись к фото…' : 'Напишите сообщение…'} maxLength={4000} rows={1} data-testid="input-message" />
               <span className="composer-count">{draft.length ? `${draft.length}/4000` : preferences.sendMessageOnEnter ? 'Ввод — отправить' : 'Ввод — новая строка'}</span>
               <button
-                className={`send-circle ${draft.trim() || pendingImages.length ? 'send-circle--ready' : 'send-circle--microphone'}`}
+                className={`send-circle glass glass-circle ${draft.trim() || pendingImages.length ? 'send-circle--ready' : 'send-circle--microphone'}`}
                 type={draft.trim() || pendingImages.length ? 'submit' : 'button'}
                 disabled={(!draft.trim() && pendingImages.length === 0) || sendMessage.isPending || uploadingImage}
                 aria-label={draft.trim() || pendingImages.length ? 'Отправить сообщение' : 'Голосовые сообщения недоступны'}
@@ -1514,7 +1514,7 @@ function ChatWorkspace() {
         <p>Чтобы начать общение, нажмите на значок в правом нижнем углу</p>
       </div>}
     </section>
-    <button className="chat-compose-fab" type="button" onClick={() => setNewChat(true)} aria-label="Написать сообщение" title="Новое сообщение" data-testid="button-new-chat">
+    <button className="chat-compose-fab glass glass-circle" type="button" onClick={() => setNewChat(true)} aria-label="Написать сообщение" title="Новое сообщение" data-testid="button-new-chat">
       <PenLine size={22} />
     </button>
     {messageMenuId && selectedMenuMessage && typeof document !== 'undefined' && createPortal(
@@ -1558,7 +1558,7 @@ function ChatWorkspace() {
       </div>,
       document.body,
     )}
-    {newChat && <div className="modal-backdrop" onPointerDown={e => { if (e.target === e.currentTarget) setNewChat(false); }}><section className="dialog glass-card"><button className="dialog-close" onClick={() => setNewChat(false)} aria-label="Закрыть"><X size={18}/></button><span className="overline">НАЧНИТЕ ЛИЧНУЮ ПЕРЕПИСКУ</span><h2>Найти человека</h2><p>Введите имя пользователя или числовой ID. Профиль останется закрытым, пока вы не напишете первым.</p><div className="username-input"><Search size={17}/><input autoFocus aria-label="Имя пользователя или ID" value={username} onChange={e => setUsername(e.target.value.replace(/^@/, ''))} placeholder="имя пользователя или ID" data-testid="input-find-username"/></div>
+    {newChat && <div className="modal-backdrop" onPointerDown={e => { if (e.target === e.currentTarget) setNewChat(false); }}><section className="dialog glass-card"><button className="dialog-close glass glass-circle" onClick={() => setNewChat(false)} aria-label="Закрыть"><X size={18}/></button><span className="overline">НАЧНИТЕ ЛИЧНУЮ ПЕРЕПИСКУ</span><h2>Найти человека</h2><p>Введите имя пользователя или числовой ID. Профиль останется закрытым, пока вы не напишете первым.</p><div className="username-input"><Search size={17}/><input autoFocus aria-label="Имя пользователя или ID" value={username} onChange={e => setUsername(e.target.value.replace(/^@/, ''))} placeholder="имя пользователя или ID" data-testid="input-find-username"/></div>
       {canSearchUsers(username) && <div className="user-results">{searchUsers.isLoading ? <div className="result-hint">Ищем людей…</div> : searchUsers.isError ? <div className="result-hint">Сейчас поиск недоступен.</div> : searchUsers.data?.length ? searchUsers.data.map(person => <button key={person.id} className="user-result" onClick={() => void beginChat(person.username || person.publicId)} data-testid={`user-result-${person.id}`}><Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span><ArrowLeft size={15}/></button>) : <div className="result-hint">Пользователей с таким именем или ID нет.</div>}</div>}
       {startError && <p className="form-error" role="alert">{startError}</p>}
       <button className="primary-button full-button" onClick={() => void beginChat()} disabled={!username.trim() || startConversation.isPending} data-testid="button-start-conversation">{startConversation.isPending ? <LoaderCircle className="spin" size={16}/> : <MessageCircle size={16}/>} Начать переписку</button>
@@ -1692,7 +1692,7 @@ function ChannelsPage() {
     <PageHeader kicker="ОТКРЫТЫЕ СООБЩЕСТВА" title="Каналы" description="Читайте авторов, которые вам интересны, и делитесь своими мыслями." action={<button className="primary-button" onClick={() => setModal(true)} data-testid="button-create-channel"><Plus size={16}/> Создать канал</button>}/>
     <div className="directory-toolbar"><div className="search-control directory-search"><Search size={16}/><input aria-label="Поиск по каналам" value={filter} onChange={e => setFilter(e.target.value)} placeholder="Найти канал" data-testid="input-channel-search"/></div><span>{query.isLoading ? 'Загрузка…' : `${channels.length} ${channelCountLabel(channels.length)}`}</span></div>
     {query.isLoading ? <div className="channel-grid">{[1,2,3].map(i=><div className="channel-skeleton glass-card" key={i}><i/><b/><span/></div>)}</div> : query.isError ? <StateBlock title="Каналы недоступны" detail="Проверьте подключение к интернету." action="Повторить" onAction={() => query.refetch()}/> : shown.length === 0 ? <div className="empty-panel"><div className="empty-mark"><Compass size={21}/></div><h2>{filter ? 'Ничего не найдено' : 'Здесь пока пусто'}</h2><p>{filter ? 'Попробуйте другое название или имя пользователя.' : 'Здесь появятся каналы, на которые вы подпишетесь. Создайте канал, если хотите чем-то поделиться.'}</p>{!filter && <button className="outline-button" onClick={() => setModal(true)} data-testid="button-create-first-channel"><Plus size={15}/> Создать канал</button>}</div> : <div className="channel-grid">{shown.map((channel: Channel, index) => <ChannelCard key={channel.id} channel={channel} index={index}/>)}</div>}
-    {modal && <div className="modal-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) setModal(false); }}><section className="dialog glass-card"><button className="dialog-close" onClick={() => setModal(false)} aria-label="Закрыть"><X size={18}/></button><h2>Создать канал</h2><p>Придумайте название и короткое имя для поиска.</p><Form {...form}><form onSubmit={form.handleSubmit(submit)} className="form-stack">
+    {modal && <div className="modal-backdrop" onPointerDown={event => { if (event.target === event.currentTarget) setModal(false); }}><section className="dialog glass-card"><button className="dialog-close glass glass-circle" onClick={() => setModal(false)} aria-label="Закрыть"><X size={18}/></button><h2>Создать канал</h2><p>Придумайте название и короткое имя для поиска.</p><Form {...form}><form onSubmit={form.handleSubmit(submit)} className="form-stack">
       <FormField control={form.control} name="title" rules={{ required: 'Введите название канала.' }} render={({field})=><FormItem><FormLabel>Название канала</FormLabel><FormControl><Input placeholder="Например, «Идеи на выходные»" {...field} data-testid="input-channel-title"/></FormControl><FormMessage/></FormItem>}/>
       <FormField control={form.control} name="username" rules={{required:'Придумайте имя пользователя.',pattern:{value:/^[a-z][a-z0-9_]{2,31}$/i,message:'От 3 до 32 латинских букв, цифр или знаков подчёркивания.'}}} render={({field})=><FormItem><FormLabel>Имя пользователя</FormLabel><FormControl><div className="input-prefix"><span>@</span><Input placeholder="primer_kanala" {...field} data-testid="input-channel-username"/></div></FormControl><FormMessage/></FormItem>}/>
       <FormField control={form.control} name="description" render={({field})=><FormItem><FormLabel>Описание</FormLabel><FormControl><Textarea placeholder="О чём будет этот канал?" {...field} data-testid="input-channel-description"/></FormControl><FormMessage/></FormItem>}/>
@@ -2193,7 +2193,7 @@ function ProfilePage() {
         <span className="mono-screen-header-spacer" aria-hidden="true"/>
         <h2 ref={profileToolbarTitleRef}>Профиль</h2>
         <div className="mono-screen-header-actions" ref={profileMenuRef}>
-          <button type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(value => !value)} data-testid="button-profile-menu">
+          <button className="glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(value => !value)} data-testid="button-profile-menu">
             <MoreVertical size={21}/>
           </button>
           {profileMenuOpen && <div className="mono-screen-menu" role="menu">
@@ -2396,14 +2396,14 @@ function AccountEditPage() {
   return <div className="tg-account-page">
     <div className="tg-account-screen">
       <header className="tg-account-header">
-        <button type="button" className="tg-account-back" onClick={() => setPath('/profile')} aria-label="Назад в профиль" data-testid="button-account-back">
+        <button type="button" className="tg-account-back glass glass-circle" onClick={() => setPath('/profile')} aria-label="Назад в профиль" data-testid="button-account-back">
           <ArrowLeft size={21}/>
         </button>
         <h1>Аккаунт</h1>
         <button
           type="submit"
           form="tg-account-edit-form"
-          className="tg-account-save"
+          className="tg-account-save glass glass-circle"
           aria-label="Сохранить"
           title="Сохранить"
           disabled={save.isPending || !profile}
@@ -2525,14 +2525,14 @@ function UsernameEditPage() {
   return <div className="tg-account-page tg-username-page">
     <div className="tg-account-screen">
       <header className="tg-account-header">
-        <button type="button" className="tg-account-back" onClick={() => setPath('/profile')} aria-label="Назад в профиль" data-testid="button-username-back">
+        <button type="button" className="tg-account-back glass glass-circle" onClick={() => setPath('/profile')} aria-label="Назад в профиль" data-testid="button-username-back">
           <ArrowLeft size={21}/>
         </button>
         <h1>Имя пользователя</h1>
         <button
           type="submit"
           form="tg-username-edit-form"
-          className="tg-account-save"
+          className="tg-account-save glass glass-circle"
           aria-label="Сохранить"
           title="Сохранить"
           disabled={save.isPending || !profile}
@@ -3426,8 +3426,8 @@ function SettingsPage() {
       <span className="mono-screen-header-spacer" aria-hidden="true"/>
       <h1>Настройки</h1>
       <div className="mono-screen-header-actions" ref={settingsMenuRef}>
-        <button type="button" aria-label="Поиск настроек" title="Поиск настроек" aria-expanded={searchOpen} onClick={() => { setSearchOpen(value => !value); setMenuOpen(false); if (searchOpen) setSearchTerm(''); }} data-testid="button-settings-search"><Search size={21}/></button>
-        <button type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={menuOpen} onClick={() => { setMenuOpen(value => !value); setSearchOpen(false); }} data-testid="button-settings-menu"><MoreVertical size={21}/></button>
+        <button className="glass glass-circle" type="button" aria-label="Поиск настроек" title="Поиск настроек" aria-expanded={searchOpen} onClick={() => { setSearchOpen(value => !value); setMenuOpen(false); if (searchOpen) setSearchTerm(''); }} data-testid="button-settings-search"><Search size={21}/></button>
+        <button className="glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={menuOpen} onClick={() => { setMenuOpen(value => !value); setSearchOpen(false); }} data-testid="button-settings-menu"><MoreVertical size={21}/></button>
         {menuOpen && <div className="mono-screen-menu" role="menu">
           <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPath('/profile'); }}>Профиль</button>
           <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void logout(); }}>Выйти из аккаунта</button>
@@ -3436,11 +3436,11 @@ function SettingsPage() {
     </header>
     <section className="mono-settings-user" aria-label="Профиль пользователя">
       <div className="mono-settings-avatar-wrap">
-        <button className="mono-settings-avatar-button" type="button" onClick={() => setPath('/profile')} aria-label="Открыть профиль">
+        <button className="mono-settings-avatar-button glass glass-circle" type="button" onClick={() => setPath('/profile')} aria-label="Открыть профиль">
           <Avatar profile={displayedProfile} size="lg"/>
         </button>
         <button
-          className="mono-settings-camera"
+          className="mono-settings-camera glass glass-circle"
           type="button"
           onClick={() => avatarInputRef.current?.click()}
           disabled={uploadingAvatar}
