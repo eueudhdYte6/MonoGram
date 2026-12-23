@@ -48,10 +48,10 @@
     color-scheme: dark;
     --blue: #4aa3f0;
     --blue-2: #3390ec;
-    --bg-a: #0c1623;
-    --bg-b: #131a2c;
-    --bg-c: #0c1f27;
-    --bg-edge: #0e1824;
+    --bg-a: #17212b;
+    --bg-b: #17212b;
+    --bg-c: #17212b;
+    --bg-edge: #17212b;
     --text: #f2f6fa;
     --text-2: rgba(196, 210, 226, .72);
     --text-3: rgba(196, 210, 226, .42);
@@ -75,10 +75,10 @@
   color-scheme: dark;
   --blue: #4aa3f0;
   --blue-2: #3390ec;
-  --bg-a: #0c1623;
-  --bg-b: #131a2c;
-  --bg-c: #0c1f27;
-  --bg-edge: #0e1824;
+  --bg-a: #17212b;
+  --bg-b: #17212b;
+  --bg-c: #17212b;
+  --bg-edge: #17212b;
   --text: #f2f6fa;
   --text-2: rgba(196, 210, 226, .72);
   --text-3: rgba(196, 210, 226, .42);
@@ -2757,11 +2757,11 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   }
 
   :root:not([data-theme="light"]) .mono-tabbar {
-    background: linear-gradient(135deg, rgba(12, 20, 31, .99), rgba(17, 26, 39, .985));
+    background: linear-gradient(135deg, rgba(12, 20, 31, .72), rgba(17, 26, 39, .72));
   }
 
   :root:not([data-theme="light"]) .chat-stage {
-    background-color: #0a111b;
+    background-color: #17212b;
     background-blend-mode: multiply;
   }
 
@@ -2851,11 +2851,11 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 }
 
 :root[data-theme="dark"] .mono-tabbar {
-  background: linear-gradient(135deg, rgba(12, 20, 31, .99), rgba(17, 26, 39, .985));
+  background: linear-gradient(135deg, rgba(12, 20, 31, .72), rgba(17, 26, 39, .72));
 }
 
 :root[data-theme="dark"] .chat-stage {
-  background-color: #0a111b;
+  background-color: #17212b;
   background-blend-mode: multiply;
 }
 
@@ -2925,17 +2925,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .chat-stage {
     isolation: isolate;
-    background-color: #0a111b;
+    background-color: #17212b;
     background-blend-mode: normal;
-  }
-
-  :root:not([data-theme="light"]) .chat-stage::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: rgba(8, 14, 24, .65);
-    pointer-events: none;
   }
 
   :root:not([data-theme="light"]) :is(
@@ -3002,7 +2993,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     .message-forward-sheet,
     .message-delete-confirm
   ) {
-    background-color: rgba(24, 28, 36, .92) !important;
+    background-color: rgba(24, 28, 36, .72) !important;
   }
 
   :root:not([data-theme="light"]) :is(.search-control, .directory-search, .mono-settings-search, .mono-contact-search):focus-within {
@@ -3027,17 +3018,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 
 :root[data-theme="dark"] .chat-stage {
   isolation: isolate;
-  background-color: #0a111b;
+  background-color: #17212b;
   background-blend-mode: normal;
-}
-
-:root[data-theme="dark"] .chat-stage::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: rgba(8, 14, 24, .65);
-  pointer-events: none;
 }
 
 :root[data-theme="dark"] :is(
@@ -3104,7 +3086,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   .message-forward-sheet,
   .message-delete-confirm
 ) {
-  background-color: rgba(24, 28, 36, .92) !important;
+  background-color: rgba(24, 28, 36, .72) !important;
 }
 
 :root[data-theme="dark"] :is(.search-control, .directory-search, .mono-settings-search, .mono-contact-search):focus-within {
