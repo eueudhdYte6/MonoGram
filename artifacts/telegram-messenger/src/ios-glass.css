@@ -3162,5 +3162,41 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 
 .tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap,
 .tg-profile-page.tg-profile-collapsing .tg-profile-avatar-wrap {
-  transition: width 300ms ease-out, height 300ms ease-out, transform 300ms ease-out, clip-path 300ms ease-out;
+  transition: transform 300ms ease-out, clip-path 300ms ease-out;
+}
+
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-head,
+.tg-profile-page.tg-profile-collapsing .tg-profile-head,
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-hero,
+.tg-profile-page.tg-profile-collapsing .tg-profile-hero {
+  transition: none !important;
+}
+
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-head-content,
+.tg-profile-page.tg-profile-collapsing .tg-profile-head-content {
+  top: auto !important;
+  right: 16px !important;
+  bottom: 0 !important;
+  left: 16px !important;
+  width: auto !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-actions,
+.tg-profile-page.tg-profile-collapsing .tg-profile-actions {
+  margin: 0 0 14px;
+  padding: 0;
+  transform: none !important;
+  transition: none !important;
+}
+
+.tg-profile-page.tg-profile-avatar-animating .tg-profile-toolbar,
+.tg-profile-page.tg-profile-avatar-animating .tg-profile-toolbar::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.tg-profile-page.tg-profile-avatar-animating .tg-profile-actions button::before {
+  transition: none !important;
 }
