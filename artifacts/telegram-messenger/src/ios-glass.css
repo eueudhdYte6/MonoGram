@@ -3479,3 +3479,21 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+.chat-stage::before,
+.chat-stage::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+.mono-settings-group > .mono-settings-brand-row,
+.mono-settings-group > .mono-settings-list {
+  box-shadow: var(--glass-shadow) !important;
+}
+
+:root:not([data-theme="light"]) .mono-chat-preview,
+:root:not([data-theme="light"]) .mono-settings-detail-page.mono-settings-detail-content--chats .mono-settings-wallpaper-swatch {
+  background-color: transparent !important;
+  background-blend-mode: normal !important;
+}
