@@ -507,7 +507,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .chat-topbar .avatar { width: 42px; height: 42px; }
 .chat-topbar-center { min-width: 0; flex: 1; display: flex; justify-content: center; }
-.chat-top-person { min-width: 0; display: grid; gap: 2px; }
+.chat-top-person { min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: inherit; }
 .chat-top-person b { min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-top-person span { min-width: 0; overflow: hidden; font-size: 13px; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
 .chat-top-person span.presence-online { color: var(--green); }
