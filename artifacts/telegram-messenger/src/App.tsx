@@ -19,7 +19,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
-import { ArrowLeft, ArrowRight, AtSign, Bell, BriefcaseBusiness, Camera, Check, CheckCheck, ChevronDown, ChevronRight, CircleUserRound, Compass, Copy, Crown, Database, Forward, Gift, Hash, ImagePlus, Languages, Laptop, LoaderCircle, LockKeyhole, LogOut, MessageCircle, Mic, MoreVertical, PenLine, Pin, Phone, Plus, Reply, Search, Send, Settings2, Shield, Sparkles, Star, Trash2, UserRound, Wallet, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AtSign, Bell, BriefcaseBusiness, Camera, Check, CheckCheck, ChevronDown, ChevronRight, CircleUserRound, Compass, Copy, Crown, Database, Forward, Gift, Hash, ImagePlus, Languages, Laptop, LoaderCircle, LockKeyhole, LogOut, MessageCircle, Mic, Moon, MoreVertical, PenLine, Pin, Phone, Plus, Reply, Search, Send, Settings2, Shield, Sparkles, Star, Sun, Trash2, UserRound, Wallet, X } from 'lucide-react';
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import './auth-screen.css';
@@ -718,6 +718,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const profileQuery = useProfile(user?.id || '');
   const chatsQuery = useChats(user?.id || '');
   const { preferences } = useUserPreferences(user?.id || '');
+  useLayoutEffect(() => {
+    if (preferences.theme === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.dataset.theme = preferences.theme;
+  }, [preferences.theme]);
   usePresence(user?.id, preferences.showOnlineStatus);
   const lastMessagesRef = useRef<{ userId: string; ids: Map<string, string> } | null>(null);
   const profile = profileQuery.data;
@@ -808,7 +812,18 @@ function ChatWorkspace() {
   const messagesQuery = useMessages(id, user?.id || '');
   const typingQuery = useTypingStatus(id, user?.id || '');
   const profileQuery = useProfile(user?.id || '');
-  const { preferences } = useUserPreferences(user?.id || '');
+  const { preferences, updatePreference } = useUserPreferences(user?.id || '');
+  const [systemPrefersDark, setSystemPrefersDark] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+  useEffect(() => {
+    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const updateSystemTheme = () => setSystemPrefersDark(colorScheme.matches);
+    colorScheme.addEventListener('change', updateSystemTheme);
+    return () => colorScheme.removeEventListener('change', updateSystemTheme);
+  }, []);
+  const isDarkTheme = preferences.theme === 'dark'
+    || (preferences.theme === 'system' && systemPrefersDark);
   const chatsState = useContext(ConversationsContext);
   const chats = chatsState.items;
   const peerIsTyping = Boolean(
@@ -1349,6 +1364,18 @@ function ChatWorkspace() {
               </button>
               <button role="menuitem" onClick={() => { setPath('/settings'); setShowChatMenu(false); }}>
                 <Settings2 size={16} /> Настройки
+              </button>
+              <button
+                role="menuitemcheckbox"
+                aria-checked={isDarkTheme}
+                onClick={() => {
+                  updatePreference('theme', isDarkTheme ? 'light' : 'dark');
+                  setShowChatMenu(false);
+                }}
+                data-testid="menu-toggle-dark-theme"
+              >
+                {isDarkTheme ? <Sun size={16} /> : <Moon size={16} />}
+                {isDarkTheme ? 'Светлая тема' : 'Тёмная тема'}
               </button>
             </div>}
           </div>
