@@ -8,6 +8,7 @@ export type Profile = {
   bio: string;
   avatarUrl: string | null;
   lastSeen: string | null;
+  phone: string | null;
   collectibleUsernames: CollectibleUsername[];
 };
 
@@ -85,7 +86,7 @@ export type Wallet = {
   transactions: StarTransaction[];
 };
 
-export type PrivacyVisibility = 'everyone' | 'contacts' | 'nobody';
+export type PrivacyVisibility = 'everyone' | 'nobody';
 
 export type PrivacyPreferences = {
   phoneNumber: PrivacyVisibility;
