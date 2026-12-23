@@ -3369,3 +3369,75 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   background-image: var(--tg-glass-window-gradient) !important;
   box-shadow: var(--tg-glass-window-shadow) !important;
 }
+
+:is(.chat-topbar, .composer, .page-header),
+:is(.chat-topbar, .composer, .page-header)::before,
+:is(.chat-topbar, .composer, .page-header)::after {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.overline {
+  text-decoration: none !important;
+}
+
+:is(.mono-tabbar, .account-pop, .chat-header-menu, .mono-screen-menu,
+  .tg-profile-bio-menu, .tg-profile-username-menu, .conversation-details) {
+  background: rgba(36, 46, 60, .96) !important;
+}
+
+:root[data-theme="light"] :is(.mono-tabbar, .account-pop, .chat-header-menu, .mono-screen-menu,
+  .tg-profile-bio-menu, .tg-profile-username-menu, .conversation-details) {
+  background: rgba(255, 255, 255, .96) !important;
+}
+
+:root:not([data-theme="light"]) .workspace[style*="220,234,248"] .chat-stage {
+  background-color: #0e1824 !important;
+  background-image: url("./assets/chat-wallpapers/winter.svg"), url("./assets/chat-wallpapers/winter.svg"), url("./assets/chat-wallpapers/winter.svg") !important;
+  background-size: 320px 260px, 640px 520px, 960px 780px !important;
+  background-position: center, top left, bottom right !important;
+  background-repeat: repeat, repeat, repeat !important;
+  background-blend-mode: normal !important;
+}
+
+:root:not([data-theme="light"]) .workspace[style*="191,220,244"] .chat-stage {
+  background-color: #0e1824 !important;
+  background-image: url("./assets/chat-wallpapers/flowers.svg"), url("./assets/chat-wallpapers/flowers.svg"), url("./assets/chat-wallpapers/flowers.svg") !important;
+  background-size: 320px 260px, 640px 520px, 960px 780px !important;
+  background-position: center, top left, bottom right !important;
+  background-repeat: repeat, repeat, repeat !important;
+  background-blend-mode: normal !important;
+}
+
+:root:not([data-theme="light"]) .workspace[style*="197,232,216"] .chat-stage {
+  background-color: #0e1824 !important;
+  background-image: url("./assets/chat-wallpapers/night.svg"), url("./assets/chat-wallpapers/night.svg"), url("./assets/chat-wallpapers/night.svg") !important;
+  background-size: 320px 260px, 640px 520px, 960px 780px !important;
+  background-position: center, top left, bottom right !important;
+  background-repeat: repeat, repeat, repeat !important;
+  background-blend-mode: normal !important;
+}
+
+:root:not([data-theme="light"]) .workspace[style*="241,216,198"] .chat-stage {
+  background-color: #0e1824 !important;
+  background-image: url("./assets/chat-wallpapers/doodles.svg"), url("./assets/chat-wallpapers/doodles.svg"), url("./assets/chat-wallpapers/doodles.svg") !important;
+  background-size: 320px 260px, 640px 520px, 960px 780px !important;
+  background-position: center, top left, bottom right !important;
+  background-repeat: repeat, repeat, repeat !important;
+  background-blend-mode: normal !important;
+}
+
+:root:not([data-theme="light"]) .workspace[style*="220,234,248"] .chat-stage::before,
+:root:not([data-theme="light"]) .workspace[style*="191,220,244"] .chat-stage::before,
+:root:not([data-theme="light"]) .workspace[style*="197,232,216"] .chat-stage::before,
+:root:not([data-theme="light"]) .workspace[style*="241,216,198"] .chat-stage::before {
+  content: none !important;
+  background: none !important;
+}
+
+.tg-profile-toolbar h2 {
+  display: none !important;
+}
