@@ -3113,6 +3113,7 @@ function SettingsPage() {
     section?: string;
     value?: string;
     testId: string;
+    plainIcon?: boolean;
   };
   type PrivacyItem = {
     key: PrivacyPreferenceKey;
@@ -3152,11 +3153,12 @@ function SettingsPage() {
     href: `/settings/privacy/${item.key}`,
     value: privacyVisibilityLabels[privacyPreferences[item.key]],
     testId: `privacy-${item.key}`,
+    plainIcon: true,
   }));
   const securityRows: SettingsMenuRow[] = [
-    { label: 'Облачный пароль', description: '', icon: Shield, color: '#3390ec', href: '/settings/privacy/cloud-password', value: 'Вкл.', testId: 'privacy-cloud-password' },
-    { label: 'Чёрный список', description: '', icon: LockKeyhole, color: '#df5361', href: '/settings/privacy/blacklist', value: '0', testId: 'privacy-blacklist' },
-    { label: 'Устройства', description: '', icon: Laptop, color: '#18a9c6', href: '/settings/devices', value: '1', testId: 'privacy-devices' },
+    { label: 'Облачный пароль', description: '', icon: Shield, color: '#3390ec', href: '/settings/privacy/cloud-password', value: 'Вкл.', testId: 'privacy-cloud-password', plainIcon: true },
+    { label: 'Чёрный список', description: '', icon: LockKeyhole, color: '#df5361', href: '/settings/privacy/blacklist', value: '0', testId: 'privacy-blacklist', plainIcon: true },
+    { label: 'Устройства', description: '', icon: Laptop, color: '#18a9c6', href: '/settings/devices', value: '1', testId: 'privacy-devices', plainIcon: true },
   ];
   const settingsRows: SettingsMenuRow[] = [
     { label: 'Аккаунт', description: 'Имя, номер и имя пользователя', icon: CircleUserRound, color: '#3390ec', href: '/profile/edit', testId: 'settings-account' },
@@ -3248,7 +3250,7 @@ function SettingsPage() {
       <ArrowRight size={17} />
     </>;
     const href = item.href || (item.section ? `/settings/${item.section}` : '/settings');
-    return <Link className="mono-settings-row mono-settings-row--detailed" href={href} key={item.testId} data-testid={item.testId}>{content}</Link>;
+    return <Link className={`mono-settings-row mono-settings-row--detailed${item.plainIcon ? ' mono-settings-row--plain-icon' : ''}`} href={href} key={item.testId} data-testid={item.testId}>{content}</Link>;
   }
 
   const sectionTitles: Record<string, string> = {
