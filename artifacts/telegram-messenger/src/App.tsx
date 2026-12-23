@@ -284,6 +284,7 @@ function Avatar({ profile, size = 'md' }: { profile?: Pick<Profile, 'id' | 'disp
       key={avatarUrl}
       src={avatarUrl}
       alt=""
+      loading="lazy"
       decoding="async"
       onLoad={() => setImageState({ src: avatarUrl, status: 'loaded' })}
       onError={() => setImageState({ src: avatarUrl, status: 'error' })}
@@ -296,8 +297,32 @@ const MessageImage = memo(function MessageImage({ src, onOpen, onLoaded }: { src
   const [loadedImage, setLoadedImage] = useState<{ src: string; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
+  const [visibleSrc, setVisibleSrc] = useState<string | null>(null);
+  const placeholderRef = useRef<HTMLSpanElement>(null);
+
+  const shouldLoad = visibleSrc === src;
 
   useEffect(() => {
+    if (shouldLoad) return;
+    const placeholder = placeholderRef.current;
+    if (!placeholder) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleSrc(src);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisibleSrc(src);
+        observer.disconnect();
+      }
+    }, { rootMargin: '400px' });
+    observer.observe(placeholder);
+    return () => observer.disconnect();
+  }, [shouldLoad, src]);
+
+  useEffect(() => {
+    if (!shouldLoad) return;
     const controller = new AbortController();
     let localUrl = '';
     setLoadedImage(null);
@@ -314,7 +339,7 @@ const MessageImage = memo(function MessageImage({ src, onOpen, onLoaded }: { src
       controller.abort();
       if (localUrl) URL.revokeObjectURL(localUrl);
     };
-  }, [src]);
+  }, [shouldLoad, src]);
 
   useLayoutEffect(() => {
     if (loadedImage?.src === src) onLoaded?.();
@@ -322,9 +347,10 @@ const MessageImage = memo(function MessageImage({ src, onOpen, onLoaded }: { src
 
   if (failed) return <span className="message-image-error">Не удалось загрузить фото</span>;
   if (loadedImage?.src !== src) {
+    if (!shouldLoad) return <span ref={placeholderRef} className="message-image-loading" aria-hidden="true"/>;
     const circumference = 2 * Math.PI * 17;
     const percent = progress === null ? null : Math.round(progress * 100);
-    return <span className="message-image-loading" role="status" aria-label={percent === null ? 'Загрузка фото' : `Загрузка фото: ${percent}%`}>
+    return <span ref={placeholderRef} className="message-image-loading" role="status" aria-label={percent === null ? 'Загрузка фото' : `Загрузка фото: ${percent}%`}>
       <span className={`message-image-progress ${percent === null ? 'message-image-progress--indeterminate' : ''}`}>
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <circle className="message-image-progress__track" cx="20" cy="20" r="17"/>
@@ -353,7 +379,7 @@ const MessageImage = memo(function MessageImage({ src, onOpen, onLoaded }: { src
     }}
     aria-label="Открыть фото на весь экран"
   >
-    <img className="message-image" src={loadedImage.url} alt="Фото в сообщении" onError={() => setFailed(true)} />
+    <img className="message-image" src={loadedImage.url} alt="Фото в сообщении" decoding="async" onError={() => setFailed(true)} />
   </button>;
 });
 
@@ -495,7 +521,7 @@ function ImageViewer({ sources, initialIndex, onClose }: { sources: string[]; in
     >
       <button type="button" className="message-image-viewer-close glass glass-circle" onClick={onClose} aria-label="Закрыть"><X size={22}/></button>
       {failed ? <span className="message-image-viewer-error">Не удалось загрузить фото</span> : loadedImage?.src === source
-        ? <img src={loadedImage.url} alt={`Фото ${index + 1} из ${sources.length}`} />
+        ? <img src={loadedImage.url} alt={`Фото ${index + 1} из ${sources.length}`} decoding="async" />
         : <LoaderCircle className="spin" size={28}/>}
     </div>,
     document.body,
