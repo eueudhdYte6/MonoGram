@@ -3582,10 +3582,19 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   #root .workspace .chat-open .chat-topbar,
   #root .workspace .chat-open .composer {
     background: transparent !important;
+    background-image: none !important;
     border: 0 !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border-radius: 0 !important;
+  }
+
+  #root .workspace .chat-open .chat-topbar::before,
+  #root .workspace .chat-open .chat-topbar::after,
+  #root .workspace .chat-open .composer::before,
+  #root .workspace .chat-open .composer::after {
+    content: none !important;
+    display: none !important;
   }
 }
