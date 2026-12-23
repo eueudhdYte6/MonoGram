@@ -883,10 +883,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   width: 100%; min-height: 66px; padding: 10px 16px; gap: 14px;
   display: flex; align-items: center; text-align: left;
   border: 0; border-top: 1px solid var(--sep); background: transparent; color: var(--text);
-  transition: background .15s;
 }
 .mono-settings-row:first-child { border-top: 0; }
-.mono-settings-row:active { background: var(--hover); }
+.mono-settings-row:focus-visible,
+.mono-settings-row:active {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
 .mono-settings-row > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .mono-settings-row b { font-size: 17px; font-weight: 600; color: var(--text); }
 .mono-settings-row small { font-size: 14px; color: var(--text-2); }
