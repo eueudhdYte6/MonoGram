@@ -179,7 +179,7 @@ const userPresenceLabel = (
   visibility: Profile['lastSeenVisibility'] = 'everyone',
 ) => {
   if (visibility === 'nobody') return 'был(а) недавно';
-  if (!lastSeen) return '';
+  if (!lastSeen) return 'был(а) недавно';
   const date = new Date(lastSeen);
   if (!Number.isFinite(date.getTime())) return 'был(а) недавно';
   if (isUserOnline(lastSeen)) return 'в сети';
@@ -2191,7 +2191,7 @@ function ProfilePage() {
   }
   return <div
     ref={profilePageRef}
-    className="page-content tg-profile-page"
+    className={`page-content tg-profile-page${isForeign ? ' tg-profile-page--foreign' : ''}`}
     onTouchStart={handleProfileTouchStart}
     onTouchMove={handleProfileTouchMove}
     onTouchEnd={finishProfilePull}
