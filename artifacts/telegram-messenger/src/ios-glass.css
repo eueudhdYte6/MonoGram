@@ -3497,3 +3497,19 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   background-color: transparent !important;
   background-blend-mode: normal !important;
 }
+
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-head-content::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+}
+
+:is(.chat-topbar, .composer, .page-header):not(#_),
+:is(.chat-topbar, .composer, .page-header):not(#_)::before,
+:is(.chat-topbar, .composer, .page-header):not(#_)::after {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
