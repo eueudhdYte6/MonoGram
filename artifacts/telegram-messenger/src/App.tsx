@@ -174,8 +174,12 @@ const isUserOnline = (lastSeen: Profile['lastSeen']) => {
   const difference = Date.now() - new Date(lastSeen).getTime();
   return Number.isFinite(difference) && difference >= 0 && difference < 20_000;
 };
-const userPresenceLabel = (lastSeen: Profile['lastSeen']) => {
-  if (!lastSeen) return 'был(а) недавно';
+const userPresenceLabel = (
+  lastSeen: Profile['lastSeen'],
+  visibility: Profile['lastSeenVisibility'] = 'everyone',
+) => {
+  if (visibility === 'nobody') return 'был(а) недавно';
+  if (!lastSeen) return '';
   const date = new Date(lastSeen);
   if (!Number.isFinite(date.getTime())) return 'был(а) недавно';
   if (isUserOnline(lastSeen)) return 'в сети';
@@ -838,6 +842,7 @@ function ChatWorkspace() {
   const [username, setUsername] = useState('');
   const [newChat, setNewChat] = useState(false);
   const [startError, setStartError] = useState('');
+  const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
   const id = path.startsWith('/chat/') ? decodeURIComponent(path.slice(6)) : '';
   const messagesQuery = useMessages(id, user?.id || '');
   const typingQuery = useTypingStatus(id, user?.id || '');
@@ -859,7 +864,13 @@ function ChatWorkspace() {
   const peerIsTyping = Boolean(
     typingQuery.data?.isTyping && Date.now() - typingQuery.dataUpdatedAt < 3_500,
   );
-  const current = chats.find(c => c.id === id);
+  const current = chats.find(c => c.id === id)
+    || (pendingConversation?.id === id ? pendingConversation : undefined);
+  useEffect(() => {
+    if (pendingConversation && chats.some(chat => chat.id === pendingConversation.id)) {
+      setPendingConversation(null);
+    }
+  }, [chats, pendingConversation]);
   const sendMessage = useSendMessage(user?.id || '');
   const setMessagePinned = useSetMessagePinned();
   const toggleReaction = useToggleMessageReaction();
@@ -887,6 +898,10 @@ function ChatWorkspace() {
   const typingLastSentAtRef = useRef(0);
   const typingRequestsRef = useRef<Promise<void>>(Promise.resolve());
   const searchUsers = useUserSearch(username.replace(/^@/, ''), user?.id || '');
+  const exactSearchPerson = searchUsers.data?.find(person => (
+    person.username?.toLocaleLowerCase('ru') === username.trim().replace(/^@/, '').toLocaleLowerCase('ru')
+    || person.publicId === username.trim()
+  ));
   const normalizedChatSearch = search.trim().toLocaleLowerCase('ru').replace(/^@+/, '');
   const chatSearchReady = canSearchUsers(normalizedChatSearch);
   const chatUserSearch = useUserSearch(normalizedChatSearch, user?.id || '');
@@ -1136,9 +1151,16 @@ function ChatWorkspace() {
     URL.revokeObjectURL(preview);
     setPendingImages(current => current.filter(image => image.preview !== preview));
   }
-  async function beginChat(value = username) {
+  async function beginChat(value = username, person?: Profile) {
     setStartError('');
-    try { const conversationId = await startConversation.mutateAsync(value.trim().replace(/^@/, '')); setNewChat(false); setUsername(''); setSearch(''); setPath(`/chat/${encodeURIComponent(conversationId)}`); }
+    try {
+      const conversationId = await startConversation.mutateAsync(value.trim().replace(/^@/, ''));
+      setPendingConversation(person ? { id: conversationId, person, lastMessage: null } : null);
+      setNewChat(false);
+      setUsername('');
+      setSearch('');
+      setPath(`/chat/${encodeURIComponent(conversationId)}`);
+    }
     catch (e) { setStartError(userError(e, 'Не удалось начать переписку.')); }
   }
   const forwardChats = chats.filter(chat => (
@@ -1457,7 +1479,7 @@ function ChatWorkspace() {
             type="button"
             className="conversation-row"
             key={`user-${person.id}`}
-            onClick={() => void beginChat(person.username || person.publicId)}
+            onClick={() => void beginChat(person.username || person.publicId, person)}
             disabled={startConversation.isPending}
             data-testid={`chat-search-user-${person.id}`}
           >
@@ -1488,7 +1510,7 @@ function ChatWorkspace() {
          <header className="chat-topbar glass-surface" ref={conversationDetailsRef}>
           <button className="mobile-back glass glass-circle" onClick={() => setPath('/')} aria-label="Назад к перепискам" data-testid="button-back-chats"><ArrowLeft size={19}/></button>
           <div className="chat-topbar-center">
-            <div className="chat-top-person"><b>{current.person.displayName}</b><span className={peerIsTyping ? 'chat-typing-status' : isUserOnline(current.person.lastSeen) ? 'presence-online' : ''}>{peerIsTyping ? 'печатает…' : userPresenceLabel(current.person.lastSeen)}</span></div>
+            <div className="chat-top-person"><b>{current.person.displayName}</b><span className={peerIsTyping ? 'chat-typing-status' : isUserOnline(current.person.lastSeen) ? 'presence-online' : ''}>{peerIsTyping ? 'печатает…' : userPresenceLabel(current.person.lastSeen, current.person.lastSeenVisibility)}</span></div>
           </div>
           <button className="quiet-icon glass glass-circle chat-top-avatar" onClick={() => setShowConversationDetails(value => !value)} aria-label="Информация о собеседнике" aria-expanded={showConversationDetails} data-testid="button-conversation-options"><Avatar profile={current.person} size="sm"/></button>
           {showConversationDetails && <div className="conversation-details">
@@ -1616,9 +1638,9 @@ function ChatWorkspace() {
       document.body,
     )}
     {newChat && <div className="modal-backdrop" onPointerDown={e => { if (e.target === e.currentTarget) setNewChat(false); }}><section className="dialog glass-card"><button className="dialog-close glass glass-circle" onClick={() => setNewChat(false)} aria-label="Закрыть"><X size={18}/></button><span className="overline">НАЧНИТЕ ЛИЧНУЮ ПЕРЕПИСКУ</span><h2>Найти человека</h2><p>Введите имя пользователя или числовой ID. Профиль останется закрытым, пока вы не напишете первым.</p><div className="username-input"><Search size={17}/><input autoFocus aria-label="Имя пользователя или ID" value={username} onChange={e => setUsername(e.target.value.replace(/^@/, ''))} placeholder="имя пользователя или ID" data-testid="input-find-username"/></div>
-      {canSearchUsers(username) && <div className="user-results">{searchUsers.isLoading ? <div className="result-hint">Ищем людей…</div> : searchUsers.isError ? <div className="result-hint">Сейчас поиск недоступен.</div> : searchUsers.data?.length ? searchUsers.data.map(person => <button key={person.id} className="user-result" onClick={() => void beginChat(person.username || person.publicId)} data-testid={`user-result-${person.id}`}><Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span><ArrowLeft size={15}/></button>) : <div className="result-hint">Пользователей с таким именем или ID нет.</div>}</div>}
+      {canSearchUsers(username) && <div className="user-results">{searchUsers.isLoading ? <div className="result-hint">Ищем людей…</div> : searchUsers.isError ? <div className="result-hint">Сейчас поиск недоступен.</div> : searchUsers.data?.length ? searchUsers.data.map(person => <button key={person.id} className="user-result" onClick={() => void beginChat(person.username || person.publicId, person)} data-testid={`user-result-${person.id}`}><Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span><ArrowLeft size={15}/></button>) : <div className="result-hint">Пользователей с таким именем или ID нет.</div>}</div>}
       {startError && <p className="form-error" role="alert">{startError}</p>}
-      <button className="primary-button full-button" onClick={() => void beginChat()} disabled={!username.trim() || startConversation.isPending} data-testid="button-start-conversation">{startConversation.isPending ? <LoaderCircle className="spin" size={16}/> : <MessageCircle size={16}/>} Начать переписку</button>
+      <button className="primary-button full-button" onClick={() => void beginChat(username, exactSearchPerson)} disabled={!username.trim() || startConversation.isPending} data-testid="button-start-conversation">{startConversation.isPending ? <LoaderCircle className="spin" size={16}/> : <MessageCircle size={16}/>} Начать переписку</button>
     </section></div>}
     {forwardTarget && typeof document !== 'undefined' && createPortal(
       <div
