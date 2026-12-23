@@ -3219,7 +3219,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --tg-glass-fill: rgba(36, 46, 60, .55);
+    --tg-glass-fill: rgba(36, 46, 60, .68);
     --tg-glass-gradient: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .035) 45%, rgba(255, 255, 255, .08));
     --tg-glass-border: rgba(255, 255, 255, .2);
     --tg-glass-shadow:
@@ -3236,7 +3236,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 }
 
 :root[data-theme="dark"] {
-  --tg-glass-fill: rgba(36, 46, 60, .55);
+  --tg-glass-fill: rgba(36, 46, 60, .68);
   --tg-glass-gradient: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .035) 45%, rgba(255, 255, 255, .08));
   --tg-glass-border: rgba(255, 255, 255, .2);
   --tg-glass-shadow:
@@ -3333,8 +3333,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   background-image: var(--tg-glass-gradient) !important;
   border: 1px solid var(--tg-glass-border) !important;
   box-shadow: var(--tg-glass-shadow) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(200%) !important;
-  backdrop-filter: blur(10px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  backdrop-filter: blur(24px) saturate(200%) !important;
 }
 
 :root:not([data-theme="dark"]) :is(
