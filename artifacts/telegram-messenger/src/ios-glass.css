@@ -1922,7 +1922,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   overflow: hidden;
   border: 1px solid var(--glass-border);
   border-radius: 24px;
-  background-size: cover, 55px 45px;
+  background-size: cover, 180px 146px;
+  background-position: center, center;
   background-repeat: no-repeat, repeat;
   box-shadow: var(--glass-edge), var(--glass-shadow);
 }
@@ -1941,7 +1942,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   border: 1px solid var(--glass-border);
   border-radius: 50%;
   color: var(--text);
-  background: var(--glass-card);
+  background: var(--glass-strong);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   font-size: 14px;
@@ -1951,6 +1952,10 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 .mono-chat-preview__header > span:nth-child(2) {
   display: grid;
   gap: 2px;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-strong);
 }
 
 .mono-chat-preview__header b {
@@ -1965,7 +1970,11 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 
 .mono-chat-preview__label {
   margin-left: auto;
+  padding: 4px 7px;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
   color: var(--text-2);
+  background: var(--glass-strong);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -1986,7 +1995,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   border: 1px solid var(--glass-border);
   border-radius: 15px 15px 15px 5px;
   color: var(--text);
-  background: var(--glass-card);
+  background: var(--glass-strong);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   box-shadow: var(--glass-edge);
@@ -2016,7 +2025,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   border: 1px solid var(--glass-border);
   border-radius: 20px;
   color: var(--text-2);
-  background: var(--glass);
+  background: var(--glass-strong);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   box-shadow: var(--glass-edge);
@@ -2263,7 +2272,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   height: 42px;
   border: 1px solid var(--glass-border);
   border-radius: 8px;
-  background-size: cover, 55px 45px !important;
+  background-size: cover, 140px 114px !important;
+  background-position: center, center !important;
   background-repeat: no-repeat, repeat !important;
 }
 

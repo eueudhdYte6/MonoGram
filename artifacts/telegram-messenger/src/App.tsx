@@ -76,11 +76,11 @@ const wallpaperArtwork: Record<ChatWallpaper, string> = {
   warm: new URL('./assets/chat-wallpapers/doodles.svg', import.meta.url).href,
 };
 const welcomeArtwork = new URL('./assets/chick.png', import.meta.url).href;
-const chatWallpaperOptions: { value: ChatWallpaper; label: string; background: string }[] = [
-  { value: 'default', label: 'Лес', background: `linear-gradient(145deg, rgba(220,234,248,.68), rgba(225,238,233,.68)), url("${wallpaperArtwork.default}")` },
-  { value: 'blue', label: 'Цветы', background: `linear-gradient(145deg, rgba(191,220,244,.68), rgba(200,216,242,.68)), url("${wallpaperArtwork.blue}")` },
-  { value: 'green', label: 'Ночь', background: `linear-gradient(145deg, rgba(197,232,216,.68), rgba(196,227,231,.68)), url("${wallpaperArtwork.green}")` },
-  { value: 'warm', label: 'Узоры', background: `linear-gradient(145deg, rgba(241,216,198,.68), rgba(232,212,232,.68)), url("${wallpaperArtwork.warm}")` },
+const chatWallpaperOptions: { value: ChatWallpaper; label: string; background: string; previewBackground: string }[] = [
+  { value: 'default', label: 'Лес', background: `linear-gradient(145deg, rgba(220,234,248,.68), rgba(225,238,233,.68)), url("${wallpaperArtwork.default}")`, previewBackground: `linear-gradient(145deg, rgba(220,234,248,.14), rgba(225,238,233,.14)), url("${wallpaperArtwork.default}")` },
+  { value: 'blue', label: 'Цветы', background: `linear-gradient(145deg, rgba(191,220,244,.68), rgba(200,216,242,.68)), url("${wallpaperArtwork.blue}")`, previewBackground: `linear-gradient(145deg, rgba(191,220,244,.14), rgba(200,216,242,.14)), url("${wallpaperArtwork.blue}")` },
+  { value: 'green', label: 'Ночь', background: `linear-gradient(145deg, rgba(197,232,216,.68), rgba(196,227,231,.68)), url("${wallpaperArtwork.green}")`, previewBackground: `linear-gradient(145deg, rgba(197,232,216,.14), rgba(196,227,231,.14)), url("${wallpaperArtwork.green}")` },
+  { value: 'warm', label: 'Узоры', background: `linear-gradient(145deg, rgba(241,216,198,.68), rgba(232,212,232,.68)), url("${wallpaperArtwork.warm}")`, previewBackground: `linear-gradient(145deg, rgba(241,216,198,.14), rgba(232,212,232,.14)), url("${wallpaperArtwork.warm}")` },
 ];
 const chatAccentOptions: { value: ChatAccent; label: string; background: string }[] = [
   { value: 'blue', label: 'Синий', background: 'linear-gradient(145deg, #55adf8, #2580d8)' },
@@ -3203,7 +3203,7 @@ function SettingsPage() {
           <section
             className="mono-chat-preview"
             aria-label="Предпросмотр переписки"
-            style={{ background: chatWallpaperOptions.find(option => option.value === preferences.chatWallpaper)?.background }}
+            style={{ background: chatWallpaperOptions.find(option => option.value === preferences.chatWallpaper)?.previewBackground }}
           >
             <div className="mono-chat-preview__header">
               <span className="mono-chat-preview__avatar">А</span>
@@ -3247,7 +3247,7 @@ function SettingsPage() {
                   onClick={() => updatePreference('chatWallpaper', option.value)}
                   data-testid={`chat-wallpaper-${option.value}`}
                 >
-                  <span className="mono-settings-wallpaper-swatch" style={{ background: option.background }} aria-hidden="true"/>
+                  <span className="mono-settings-wallpaper-swatch" style={{ background: option.previewBackground }} aria-hidden="true"/>
                   <span>{option.label}</span>
                 </button>)}
               </div>
