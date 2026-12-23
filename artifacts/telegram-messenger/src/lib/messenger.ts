@@ -119,8 +119,8 @@ export const defaultPrivacyPreferences: PrivacyPreferences = {
 
 const json = (body: unknown) => JSON.stringify(body);
 
-export function getProfile(_userId: string): Promise<Profile> {
-  return apiRequest('/api/messenger/profile');
+export function getProfile(userId: string): Promise<Profile> {
+  return apiRequest(`/api/messenger/profiles/${encodeURIComponent(userId)}`);
 }
 
 export function saveProfile(input: {

@@ -1510,9 +1510,9 @@ function ChatWorkspace() {
          <header className="chat-topbar glass-surface" ref={conversationDetailsRef}>
           <button className="mobile-back glass glass-circle" onClick={() => setPath('/')} aria-label="Назад к перепискам" data-testid="button-back-chats"><ArrowLeft size={19}/></button>
           <div className="chat-topbar-center">
-            <div className="chat-top-person"><b>{current.person.displayName}</b><span className={peerIsTyping ? 'chat-typing-status' : isUserOnline(current.person.lastSeen) ? 'presence-online' : ''}>{peerIsTyping ? 'печатает…' : userPresenceLabel(current.person.lastSeen, current.person.lastSeenVisibility)}</span></div>
+            <button type="button" className="chat-top-person" onClick={() => setPath(`/profile/${encodeURIComponent(current.person.id)}/${encodeURIComponent(id)}`)}><b>{current.person.displayName}</b><span className={peerIsTyping ? 'chat-typing-status' : isUserOnline(current.person.lastSeen) ? 'presence-online' : ''}>{peerIsTyping ? 'печатает…' : userPresenceLabel(current.person.lastSeen, current.person.lastSeenVisibility)}</span></button>
           </div>
-          <button className="quiet-icon glass glass-circle chat-top-avatar" onClick={() => setShowConversationDetails(value => !value)} aria-label="Информация о собеседнике" aria-expanded={showConversationDetails} data-testid="button-conversation-options"><Avatar profile={current.person} size="sm"/></button>
+          <button className="quiet-icon glass glass-circle chat-top-avatar" onClick={() => setPath(`/profile/${encodeURIComponent(current.person.id)}/${encodeURIComponent(id)}`)} aria-label="Открыть профиль собеседника" data-testid="button-conversation-options"><Avatar profile={current.person} size="sm"/></button>
           {showConversationDetails && <div className="conversation-details">
             <b>{current.person.displayName}</b><span>{profileIdentifier(current.person)}</span>
             {current.person.bio && <p>{current.person.bio}</p>}
@@ -1814,7 +1814,9 @@ function ChannelPage() {
 function ProfilePage() {
   const { user } = useAuth();
   const [, setPath] = useLocation();
-  const query = useProfile(user?.id || '');
+  const { profileId, conversationId } = useParams<{ profileId?: string; conversationId?: string }>();
+  const isForeign = Boolean(profileId && profileId !== user?.id);
+  const query = useProfile(profileId || user?.id || '');
   const save = useSaveProfile();
   const [saved,setSaved] = useState(false);
   const [editing,setEditing] = useState(false);
@@ -1827,6 +1829,8 @@ function ProfilePage() {
   const [usernameNotice,setUsernameNotice] = useState('');
   const [uploadingAvatar,setUploadingAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [foreignSoundEnabled, setForeignSoundEnabled] = useState(true);
+  const [foreignActionNotice, setForeignActionNotice] = useState('');
   const [profilePhotoTextColor,setProfilePhotoTextColor] = useState('#fff');
   const [profilePhotoTextContrastActive,setProfilePhotoTextContrastActive] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -2207,15 +2211,24 @@ function ProfilePage() {
     />
     {query.isLoading ? <div className="loading-panel glass-card"><i/><b/><span/></div> : query.isError ? <StateBlock title="Профиль недоступен" detail="Попробуйте загрузить профиль ещё раз." action="Повторить" onAction={()=>query.refetch()}/> : <main className="tg-profile">
       <header className="mono-screen-header tg-profile-toolbar">
-        <span className="mono-screen-header-spacer" aria-hidden="true"/>
+        {isForeign
+          ? <button type="button" className="tg-account-back glass glass-circle" onClick={() => setPath(conversationId ? `/chat/${encodeURIComponent(conversationId)}` : '/')} aria-label="Назад к переписке"><ArrowLeft size={21}/></button>
+          : <span className="mono-screen-header-spacer" aria-hidden="true"/>}
         <h2>Профиль</h2>
         <div className="mono-screen-header-actions" ref={profileMenuRef}>
           <button className="glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(value => !value)} data-testid="button-profile-menu">
             <MoreVertical size={21}/>
           </button>
           {profileMenuOpen && <div className="mono-screen-menu" role="menu">
-            <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); setPath('/profile/edit'); }}>Изменить аккаунт</button>
-            <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); setPath('/settings'); }}>Настройки</button>
+            {isForeign
+              ? <>
+                <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); void copyUsername(); }}>Копировать имя</button>
+                <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); void navigator.clipboard.writeText(profile?.publicId || '').then(() => setUsernameNotice('ID пользователя скопирован.')).catch(() => setUsernameNotice('Не удалось скопировать ID.')); }}>Копировать ID</button>
+              </>
+              : <>
+                <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); setPath('/profile/edit'); }}>Изменить аккаунт</button>
+                <button type="button" role="menuitem" onClick={() => { setProfileMenuOpen(false); setPath('/settings'); }}>Настройки</button>
+              </>}
           </div>}
         </div>
       </header>
@@ -2236,7 +2249,9 @@ function ProfilePage() {
         >
           <header className="tg-profile-details-header">
             <h1>{profile?.displayName || 'Пользователь'}</h1>
-            <span className="tg-profile-status">{formatPhone(user?.phone)} · ID {profile?.publicId}</span>
+            <span className="tg-profile-status">{isForeign
+              ? userPresenceLabel(profile?.lastSeen ?? null, profile?.lastSeenVisibility ?? 'everyone')
+              : `${formatPhone(user?.phone)} · ID ${profile?.publicId}`}</span>
           </header>
 
           <div
@@ -2244,29 +2259,37 @@ function ProfilePage() {
             className={`tg-profile-actions${profilePhotoTextContrastActive ? ' tg-profile-actions--expanded' : ''}`}
             aria-label="Действия профиля"
           >
-            <button type="button" onClick={openPhotoEditor} disabled={uploadingAvatar} data-testid="button-profile-photo">
-              <Camera size={24}/><span>{uploadingAvatar ? 'Загружаем…' : 'Выбрать фото'}</span>
-            </button>
-            <button type="button" onClick={() => setPath('/profile/edit')} data-testid="button-edit-profile">
-              <PenLine size={19}/><span>Изменить</span>
-            </button>
-            <button type="button" onClick={() => setPath('/settings')} data-testid="button-profile-settings">
-              <Settings2 size={19}/><span>Настройки</span>
-            </button>
+            {isForeign
+              ? <>
+                <button type="button" onClick={() => setPath(conversationId ? `/chat/${encodeURIComponent(conversationId)}` : '/')} data-testid="button-peer-chat"><MessageCircle size={21}/><span>Чат</span></button>
+                <button type="button" onClick={() => { setForeignSoundEnabled(value => !value); setForeignActionNotice(foreignSoundEnabled ? 'Звук выключен.' : 'Звук включён.'); }} data-testid="button-peer-sound"><Bell size={21}/><span>Звук</span></button>
+                <button type="button" onClick={() => setForeignActionNotice('Звонки пока недоступны.')} data-testid="button-peer-call"><Phone size={21}/><span>Звонок</span></button>
+              </>
+              : <>
+                <button type="button" onClick={openPhotoEditor} disabled={uploadingAvatar} data-testid="button-profile-photo"><Camera size={24}/><span>{uploadingAvatar ? 'Загружаем…' : 'Выбрать фото'}</span></button>
+                <button type="button" onClick={() => setPath('/profile/edit')} data-testid="button-edit-profile"><PenLine size={19}/><span>Изменить</span></button>
+                <button type="button" onClick={() => setPath('/settings')} data-testid="button-profile-settings"><Settings2 size={19}/><span>Настройки</span></button>
+              </>}
           </div>
         </div>
       </div>
 
       <section className="tg-profile-card glass-card" aria-label="Данные профиля">
-        <div className="tg-profile-info-row">
+        {!isForeign && <div className="tg-profile-info-row">
           <p>{profile?.publicId}</p>
           <span>ID пользователя</span>
-        </div>
-        <div className="tg-profile-info-row">
+        </div>}
+        {!isForeign && <div className="tg-profile-info-row">
           <p>{formatPhone(user?.phone)}</p>
           <span>Телефон</span>
-        </div>
-        <div className="tg-profile-info-row tg-profile-bio-row" ref={bioMenuRef}>
+        </div>}
+        {isForeign && profile?.phone && <div className="tg-profile-info-row">
+          <p>{formatPhone(profile.phone)}</p>
+          <span>Телефон</span>
+        </div>}
+        {isForeign
+          ? profile?.bio && <div className="tg-profile-info-row"><p>{profile.bio}</p><span>О себе</span></div>
+          : <div className="tg-profile-info-row tg-profile-bio-row" ref={bioMenuRef}>
           <button
             className="tg-profile-bio-trigger"
             type="button"
@@ -2286,8 +2309,10 @@ function ProfilePage() {
               <PenLine size={16}/><span>Изменить «О себе»</span>
             </button>
           </div>}
-        </div>
-        <div className={`tg-profile-info-row tg-profile-username-row${profile?.collectibleUsernames?.length ? ' has-collectible-usernames' : ''}`} ref={usernameMenuRef}>
+        </div>}
+        {isForeign
+          ? <div className="tg-profile-info-row"><p>{profile?.username ? `@${profile.username}` : `ID ${profile?.publicId}`}</p><span>Имя пользователя</span></div>
+          : <div className={`tg-profile-info-row tg-profile-username-row${profile?.collectibleUsernames?.length ? ' has-collectible-usernames' : ''}`} ref={usernameMenuRef}>
           <button
             className="tg-profile-username-trigger"
             type="button"
@@ -2316,16 +2341,17 @@ function ProfilePage() {
               <PenLine size={16}/><span>Изменить имя</span>
             </button>
           </div>}
-        </div>
+        </div>}
       </section>
       {bioNotice && <p className="tg-profile-bio-notice" role="status">{bioNotice}</p>}
       {usernameNotice && <p className="tg-profile-username-notice" role="status">{usernameNotice}</p>}
+      {foreignActionNotice && <p className="tg-profile-bio-notice" role="status">{foreignActionNotice}</p>}
       {form.formState.errors.root?.message && <p className="tg-profile-bio-notice" role="alert">{form.formState.errors.root.message}</p>}
 
       <div className="tg-profile-tabs" role="tablist" aria-label="Разделы профиля">
         <button type="button" role="tab" aria-selected={profileTab === 'gifts'} className={profileTab === 'gifts' ? 'is-active' : ''} onClick={() => setProfileTab('gifts')}>Подарки</button>
         <button type="button" role="tab" aria-selected={profileTab === 'posts'} className={profileTab === 'posts' ? 'is-active' : ''} onClick={() => setProfileTab('posts')}>Публикации</button>
-        <button type="button" role="tab" aria-selected={profileTab === 'archive'} className={profileTab === 'archive' ? 'is-active' : ''} onClick={() => setProfileTab('archive')}>Архив</button>
+        <button type="button" role="tab" aria-selected={profileTab === 'archive'} className={profileTab === 'archive' ? 'is-active' : ''} onClick={() => setProfileTab('archive')}>{isForeign ? 'Группы' : 'Архив'}</button>
       </div>
       <div className="tg-profile-tab-content" role="tabpanel" aria-label="Содержимое вкладки профиля" />
 
@@ -3605,6 +3631,8 @@ function AppRoutes() {
     <Route path="/channels/:channelId" component={ChannelPage}/>
     <Route path="/profile/edit" component={AccountEditPage}/>
     <Route path="/profile/username" component={UsernameEditPage}/>
+    <Route path="/profile/:profileId/:conversationId" component={ProfilePage}/>
+    <Route path="/profile/:profileId" component={ProfilePage}/>
     <Route path="/profile" component={ProfilePage}/>
     <Route path="/collectible/:username" component={CollectibleUsernamePage}/>
     <Route path="/stars" component={StarsPage}/>

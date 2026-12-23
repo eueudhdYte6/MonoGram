@@ -346,6 +346,33 @@ router.get('/profile', handleRoute(async (req, res) => {
   res.json(toProfile(data as ProfileRow, collectibles, req.demoIdentity?.phone ?? null));
 }));
 
+router.get('/profiles/:id', handleRoute(async (req, res) => {
+  const targetId = String(req.params.id || '');
+  const currentId = userId(req);
+  const { data, error } = await supabaseAdmin
+    .from('profiles')
+    .select(profileFields)
+    .eq('id', targetId)
+    .maybeSingle();
+  checkError(error);
+  if (!data) throw apiError('Профиль не найден.', 404);
+  const collectibles = await getCollectibleUsernames(targetId);
+  if (targetId === currentId) {
+    res.json(toProfile(data as ProfileRow, collectibles, req.demoIdentity?.phone ?? null));
+    return;
+  }
+  const [privacyByUser, phoneByUser] = await Promise.all([
+    getPrivacyByUserIds([targetId]),
+    getPhoneByUserIds([targetId]),
+  ]);
+  res.json(toProfile(
+    data as ProfileRow,
+    collectibles,
+    phoneByUser.get(targetId) ?? null,
+    privacyByUser.get(targetId),
+  ));
+}));
+
 router.get('/privacy', handleRoute(async (req, res) => {
   const id = userId(req);
   const { data, error } = await supabaseAdmin
