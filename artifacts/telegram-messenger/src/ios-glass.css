@@ -3557,3 +3557,23 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     radial-gradient(45% 45% at 0% 95%, rgba(122, 107, 240, .18), transparent 70%),
     var(--chat-bg) !important;
 }
+
+#root .workspace .chat-topbar,
+#root .workspace .composer {
+  background: var(--tg-glass-fill) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  backdrop-filter: blur(24px) !important;
+  border-radius: 28px !important;
+}
+
+:root[data-theme="dark"] #root .workspace :is(.chat-menu-button, .mobile-back, .quiet-icon) {
+  border-radius: 50% !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #root .workspace :is(.chat-menu-button, .mobile-back, .quiet-icon) {
+    border-radius: 50% !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28) !important;
+  }
+}
