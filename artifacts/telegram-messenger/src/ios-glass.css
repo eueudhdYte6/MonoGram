@@ -3200,3 +3200,172 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 .tg-profile-page.tg-profile-avatar-animating .tg-profile-actions button::before {
   transition: none !important;
 }
+
+:root {
+  --tg-glass-fill: rgba(255, 255, 255, .55);
+  --tg-glass-gradient: linear-gradient(145deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, .14));
+  --tg-glass-border: rgba(255, 255, 255, .28);
+  --tg-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -1px 0 rgba(255, 255, 255, .14),
+    0 8px 24px rgba(30, 48, 80, .12);
+  --tg-glass-window-fill: rgba(255, 255, 255, .92);
+  --tg-glass-window-gradient: linear-gradient(145deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .025) 45%, rgba(255, 255, 255, .08));
+  --tg-glass-window-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .34),
+    inset 0 -1px 0 rgba(255, 255, 255, .14),
+    0 10px 28px rgba(30, 48, 80, .16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tg-glass-fill: rgba(36, 46, 60, .55);
+    --tg-glass-gradient: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .035) 45%, rgba(255, 255, 255, .08));
+    --tg-glass-border: rgba(255, 255, 255, .2);
+    --tg-glass-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .28),
+      inset 0 -1px 0 rgba(255, 255, 255, .12),
+      0 8px 24px rgba(0, 0, 0, .24);
+    --tg-glass-window-fill: rgba(36, 46, 60, .92);
+    --tg-glass-window-gradient: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .06));
+    --tg-glass-window-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .28),
+      inset 0 -1px 0 rgba(255, 255, 255, .12),
+      0 10px 28px rgba(0, 0, 0, .32);
+  }
+}
+
+:root[data-theme="dark"] {
+  --tg-glass-fill: rgba(36, 46, 60, .55);
+  --tg-glass-gradient: linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .035) 45%, rgba(255, 255, 255, .08));
+  --tg-glass-border: rgba(255, 255, 255, .2);
+  --tg-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 -1px 0 rgba(255, 255, 255, .12),
+    0 8px 24px rgba(0, 0, 0, .24);
+  --tg-glass-window-fill: rgba(36, 46, 60, .92);
+  --tg-glass-window-gradient: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .06));
+  --tg-glass-window-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 -1px 0 rgba(255, 255, 255, .12),
+    0 10px 28px rgba(0, 0, 0, .32);
+}
+
+:root:not([data-theme="dark"]) :is(
+  .glass:not(.mono-settings-camera):not(.primary-button):not(.outline-button):not(.mono-auth__submit):not(.tg-account-save),
+  .glass-surface:not(.search-control):not(.directory-search):not(.mono-settings-search):not(.mono-contact-search),
+  .glass-card:not(form):not(.mono-contact-search):not(.mono-settings-search):not(.directory-search):not(.balance-card):not(.tg-profile-edit),
+  .chat-menu-button,
+  .mono-screen-header-actions > button:not(.primary-button):not(.outline-button):not(.mono-settings-camera):not(.tg-account-save),
+  .tg-account-back,
+  .mobile-back,
+  .quiet-icon,
+  .tg-profile-actions button:not(.primary-button),
+  .mono-settings-brand-row,
+  .mono-settings-list,
+  .mono-settings-panel,
+  .chat-sidebar-head h1,
+  .mono-screen-header h1,
+  .mono-screen-header h2,
+  .page-header h1,
+  .tg-account-header h1,
+  .mono-tabbar,
+  .chat-header-menu,
+  .mono-screen-menu,
+  .tg-profile-bio-menu,
+  .tg-profile-username-menu,
+  .conversation-details,
+  .dialog,
+  [role="dialog"]:not(.message-image-viewer),
+  [role="alertdialog"],
+  .message-action-panel,
+  .message-forward-sheet,
+  .message-delete-confirm,
+  .empty-panel,
+  .channel-card,
+  .channel-hero,
+  .post-card,
+  .settings-card:not(form),
+  .mono-device-card,
+  .ledger-list,
+  .message-pinned-bar
+),
+:root:not([data-theme="light"]) :is(
+  .glass:not(.mono-settings-camera):not(.primary-button):not(.outline-button):not(.mono-auth__submit):not(.tg-account-save),
+  .glass-surface:not(.search-control):not(.directory-search):not(.mono-settings-search):not(.mono-contact-search),
+  .glass-card:not(form):not(.mono-contact-search):not(.mono-settings-search):not(.directory-search):not(.balance-card):not(.tg-profile-edit),
+  .chat-menu-button,
+  .mono-screen-header-actions > button:not(.primary-button):not(.outline-button):not(.mono-settings-camera):not(.tg-account-save),
+  .tg-account-back,
+  .mobile-back,
+  .quiet-icon,
+  .tg-profile-actions button:not(.primary-button),
+  .mono-settings-brand-row,
+  .mono-settings-list,
+  .mono-settings-panel,
+  .chat-sidebar-head h1,
+  .mono-screen-header h1,
+  .mono-screen-header h2,
+  .page-header h1,
+  .tg-account-header h1,
+  .mono-tabbar,
+  .chat-header-menu,
+  .mono-screen-menu,
+  .tg-profile-bio-menu,
+  .tg-profile-username-menu,
+  .conversation-details,
+  .dialog,
+  [role="dialog"]:not(.message-image-viewer),
+  [role="alertdialog"],
+  .message-action-panel,
+  .message-forward-sheet,
+  .message-delete-confirm,
+  .empty-panel,
+  .channel-card,
+  .channel-hero,
+  .post-card,
+  .settings-card:not(form),
+  .mono-device-card,
+  .ledger-list,
+  .message-pinned-bar
+) {
+  background-color: var(--tg-glass-fill) !important;
+  background-image: var(--tg-glass-gradient) !important;
+  border: 1px solid var(--tg-glass-border) !important;
+  box-shadow: var(--tg-glass-shadow) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(200%) !important;
+  backdrop-filter: blur(10px) saturate(200%) !important;
+}
+
+:root:not([data-theme="dark"]) :is(
+  .mono-tabbar,
+  .chat-header-menu,
+  .mono-screen-menu,
+  .tg-profile-bio-menu,
+  .tg-profile-username-menu,
+  .conversation-details,
+  .dialog,
+  [role="dialog"]:not(.message-image-viewer),
+  [role="alertdialog"],
+  .message-action-panel,
+  .message-forward-sheet,
+  .message-delete-confirm
+),
+:root:not([data-theme="light"]) :is(
+ .mono-tabbar,
+ .chat-header-menu,
+ .mono-screen-menu,
+ .tg-profile-bio-menu,
+ .tg-profile-username-menu,
+ .conversation-details,
+ .dialog,
+ [role="dialog"]:not(.message-image-viewer),
+ [role="alertdialog"],
+ .message-action-panel,
+ .message-forward-sheet,
+ .message-delete-confirm
+) {
+  background-color: var(--tg-glass-window-fill) !important;
+  background-image: var(--tg-glass-window-gradient) !important;
+  box-shadow: var(--tg-glass-window-shadow) !important;
+}
