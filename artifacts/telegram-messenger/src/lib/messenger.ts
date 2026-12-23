@@ -85,6 +85,36 @@ export type Wallet = {
   transactions: StarTransaction[];
 };
 
+export type PrivacyVisibility = 'everyone' | 'contacts' | 'nobody';
+
+export type PrivacyPreferences = {
+  phoneNumber: PrivacyVisibility;
+  lastSeen: PrivacyVisibility;
+  profilePhotos: PrivacyVisibility;
+  messageForwarding: PrivacyVisibility;
+  calls: PrivacyVisibility;
+  voiceMessages: PrivacyVisibility;
+  messages: PrivacyVisibility;
+  birthday: PrivacyVisibility;
+  gifts: PrivacyVisibility;
+  about: PrivacyVisibility;
+};
+
+export type PrivacyPreferenceKey = keyof PrivacyPreferences;
+
+export const defaultPrivacyPreferences: PrivacyPreferences = {
+  phoneNumber: 'nobody',
+  lastSeen: 'everyone',
+  profilePhotos: 'everyone',
+  messageForwarding: 'nobody',
+  calls: 'nobody',
+  voiceMessages: 'everyone',
+  messages: 'everyone',
+  birthday: 'everyone',
+  gifts: 'everyone',
+  about: 'everyone',
+};
+
 const json = (body: unknown) => JSON.stringify(body);
 
 export function getProfile(_userId: string): Promise<Profile> {
@@ -101,6 +131,20 @@ export function saveProfile(input: {
   return apiRequest('/api/messenger/profile', {
     method: 'PATCH',
     body: json(input),
+  });
+}
+
+export function getPrivacyPreferences(_userId: string): Promise<PrivacyPreferences> {
+  return apiRequest('/api/messenger/privacy');
+}
+
+export function savePrivacyPreference(input: {
+  key: PrivacyPreferenceKey;
+  value: PrivacyVisibility;
+}): Promise<PrivacyPreferences> {
+  return apiRequest(`/api/messenger/privacy/${encodeURIComponent(input.key)}`, {
+    method: 'PATCH',
+    body: json({ value: input.value }),
   });
 }
 

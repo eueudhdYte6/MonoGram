@@ -6,11 +6,13 @@ import {
   getChannels,
   getConversations,
   getMessages,
+  getPrivacyPreferences,
   getProfile,
   getTypingStatus,
   getWallet,
   joinChannel,
   saveProfile,
+  savePrivacyPreference,
   searchUsers,
   sendMessage,
   sendStarReaction,
@@ -19,11 +21,15 @@ import {
   toggleMessageReaction,
   type ChannelPost,
   type DirectMessage,
+  type PrivacyPreferenceKey,
+  type PrivacyPreferences,
+  type PrivacyVisibility,
   type Profile,
 } from '@/lib/messenger';
 
 export const messengerKeys = {
   profile: (userId: string) => ['profile', userId] as const,
+  privacyPreferences: (userId: string) => ['privacy-preferences', userId] as const,
   wallet: (userId: string) => ['wallet', userId] as const,
   chats: (userId: string) => ['chats', userId] as const,
   messages: (conversationId: string) => ['messages', conversationId] as const,
@@ -37,6 +43,28 @@ export function useProfile(userId: string) {
     queryKey: messengerKeys.profile(userId),
     queryFn: () => getProfile(userId),
     enabled: Boolean(userId),
+  });
+}
+
+export function usePrivacyPreferences(userId: string) {
+  return useQuery({
+    queryKey: messengerKeys.privacyPreferences(userId),
+    queryFn: () => getPrivacyPreferences(userId),
+    enabled: Boolean(userId),
+  });
+}
+
+export function useSavePrivacyPreference(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { key: PrivacyPreferenceKey; value: PrivacyVisibility }) =>
+      savePrivacyPreference(input),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData<PrivacyPreferences>(
+        messengerKeys.privacyPreferences(userId),
+        preferences,
+      );
+    },
   });
 }
 

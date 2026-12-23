@@ -44,6 +44,31 @@ create unique index if not exists profiles_public_id_key on public.profiles(publ
 alter table public.profiles alter column username drop not null;
 update public.profiles set username = null where username ~ '^demo_[0-9a-f]{12}$';
 
+create table if not exists public.user_privacy_preferences (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  phone_number text not null default 'nobody'
+    check (phone_number in ('everyone', 'contacts', 'nobody')),
+  last_seen text not null default 'everyone'
+    check (last_seen in ('everyone', 'contacts', 'nobody')),
+  profile_photos text not null default 'everyone'
+    check (profile_photos in ('everyone', 'contacts', 'nobody')),
+  message_forwarding text not null default 'nobody'
+    check (message_forwarding in ('everyone', 'contacts', 'nobody')),
+  calls text not null default 'nobody'
+    check (calls in ('everyone', 'contacts', 'nobody')),
+  voice_messages text not null default 'everyone'
+    check (voice_messages in ('everyone', 'contacts', 'nobody')),
+  messages text not null default 'everyone'
+    check (messages in ('everyone', 'contacts', 'nobody')),
+  birthday text not null default 'everyone'
+    check (birthday in ('everyone', 'contacts', 'nobody')),
+  gifts text not null default 'everyone'
+    check (gifts in ('everyone', 'contacts', 'nobody')),
+  about text not null default 'everyone'
+    check (about in ('everyone', 'contacts', 'nobody')),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.star_wallets (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   balance integer not null default 100 check (balance >= 0),
@@ -393,6 +418,7 @@ end;
 $$;
 
 alter table public.profiles enable row level security;
+alter table public.user_privacy_preferences enable row level security;
 alter table public.star_wallets enable row level security;
 alter table public.dm_conversations enable row level security;
 alter table public.dm_members enable row level security;
@@ -472,6 +498,8 @@ create policy star_reactions_channel_read on public.star_reactions
   );
 
 grant select, update on public.profiles to authenticated;
+revoke all on public.user_privacy_preferences from public, anon, authenticated;
+grant all on public.user_privacy_preferences to service_role;
 grant select on public.collectible_usernames to authenticated;
 grant select on public.star_wallets, public.star_transactions to authenticated;
 grant select on public.dm_conversations, public.dm_members, public.dm_messages to authenticated;
