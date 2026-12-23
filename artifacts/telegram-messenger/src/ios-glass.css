@@ -2533,3 +2533,98 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 .glass.glass-circle:hover {
   background: rgba(255, 255, 255, .2);
 }
+
+/* Theme-aware glass surfaces for navigation, search, settings, and headers. */
+:is(
+  .chat-menu-button,
+  .mono-screen-header-actions > button,
+  .tg-account-back,
+  .mobile-back,
+  .quiet-icon,
+  .mono-settings-camera,
+  .search-control,
+  .directory-search,
+  .mono-settings-search,
+  .mono-contact-search,
+  .mono-settings-brand-row,
+  .mono-settings-list,
+  .mono-settings-panel,
+  .chat-sidebar-head h1,
+  .mono-screen-header h1,
+  .page-header h1,
+  .mono-tabbar
+) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .7), rgba(246, 250, 255, .48) 52%, rgba(255, 255, 255, .62));
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  backdrop-filter: blur(18px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .86),
+    inset 0 -1px 0 rgba(255, 255, 255, .3),
+    inset 0 0 0 1px rgba(255, 255, 255, .32);
+}
+
+.mono-tabbar {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .94), rgba(239, 246, 255, .9) 52%, rgba(255, 255, 255, .94));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(
+    .chat-menu-button,
+    .mono-screen-header-actions > button,
+    .tg-account-back,
+    .mobile-back,
+    .quiet-icon,
+    .mono-settings-camera,
+    .search-control,
+    .directory-search,
+    .mono-settings-search,
+    .mono-contact-search,
+    .mono-settings-brand-row,
+    .mono-settings-list,
+    .mono-settings-panel,
+    .chat-sidebar-head h1,
+    .mono-screen-header h1,
+    .page-header h1,
+    .mono-tabbar
+  ) {
+    background: linear-gradient(135deg, rgba(50, 66, 86, .82), rgba(23, 35, 51, .76) 52%, rgba(40, 55, 74, .82));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .24),
+      inset 0 -1px 0 rgba(255, 255, 255, .08),
+      inset 0 0 0 1px rgba(255, 255, 255, .15);
+  }
+
+  :root:not([data-theme="light"]) .mono-tabbar {
+    background: linear-gradient(135deg, rgba(25, 37, 53, .97), rgba(14, 24, 38, .95) 52%, rgba(24, 36, 52, .97));
+  }
+}
+
+:root[data-theme="dark"] :is(
+  .chat-menu-button,
+  .mono-screen-header-actions > button,
+  .tg-account-back,
+  .mobile-back,
+  .quiet-icon,
+  .mono-settings-camera,
+  .search-control,
+  .directory-search,
+  .mono-settings-search,
+  .mono-contact-search,
+  .mono-settings-brand-row,
+  .mono-settings-list,
+  .mono-settings-panel,
+  .chat-sidebar-head h1,
+  .mono-screen-header h1,
+  .page-header h1,
+  .mono-tabbar
+) {
+  background: linear-gradient(135deg, rgba(50, 66, 86, .82), rgba(23, 35, 51, .76) 52%, rgba(40, 55, 74, .82));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .24),
+    inset 0 -1px 0 rgba(255, 255, 255, .08),
+    inset 0 0 0 1px rgba(255, 255, 255, .15);
+}
+
+:root[data-theme="dark"] .mono-tabbar {
+  background: linear-gradient(135deg, rgba(25, 37, 53, .97), rgba(14, 24, 38, .95) 52%, rgba(24, 36, 52, .97));
+}
