@@ -3159,3 +3159,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     color: #fff;
   }
 }
+
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap,
+.tg-profile-page.tg-profile-collapsing .tg-profile-avatar-wrap {
+  transition: width 300ms ease-out, height 300ms ease-out, transform 300ms ease-out, clip-path 300ms ease-out;
+}

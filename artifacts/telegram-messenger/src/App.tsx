@@ -1955,15 +1955,10 @@ function ProfilePage() {
     }
     if (profileAvatarRef.current) {
       profileAvatarRef.current.style.transition = '';
-      profileAvatarRef.current.style.clipPath = '';
-      const width = profileAvatarRef.current.offsetWidth;
-      const height = profileAvatarRef.current.offsetHeight;
-      const scaleX = profileNormalAvatarWidthRef.current / width;
-      const scaleY = profileNormalAvatarHeightRef.current / height;
-      const translateY = profileNormalAvatarTopRef.current
-        - (height - profileNormalAvatarHeightRef.current) / 2;
-      profileAvatarRef.current.style.transformOrigin = 'center center';
-      profileAvatarRef.current.style.transform = `translate(-50%, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+      profileAvatarRef.current.style.setProperty('--profile-avatar-width', `${profileNormalAvatarWidthRef.current}px`);
+      profileAvatarRef.current.style.setProperty('--profile-avatar-height', `${profileNormalAvatarHeightRef.current}px`);
+      profileAvatarRef.current.style.transform = `translate(-50%, ${profileNormalAvatarTopRef.current}px)`;
+      profileAvatarRef.current.style.clipPath = 'inset(0 round 50%)';
     }
     if (profileCollapseCleanupTimerRef.current !== null) {
       window.clearTimeout(profileCollapseCleanupTimerRef.current);
@@ -2121,7 +2116,12 @@ function ProfilePage() {
       window.clearTimeout(profileCollapseCleanupTimerRef.current);
       profileCollapseCleanupTimerRef.current = null;
     }
-    if (profileAvatarRef.current) profileAvatarRef.current.style.transition = 'none';
+    const avatarWrap = profileAvatarRef.current;
+    if (avatarWrap) {
+      avatarWrap.style.transition = 'none';
+      avatarWrap.style.setProperty('--profile-avatar-width', `${profileNormalAvatarWidthRef.current}px`);
+      avatarWrap.style.setProperty('--profile-avatar-height', `${profileNormalAvatarHeightRef.current}px`);
+    }
     event.currentTarget.classList.add('tg-profile-pulling');
     event.currentTarget.classList.add('tg-profile-banner-expanded');
     setProfilePhotoTextContrastActive(false);
@@ -2150,25 +2150,17 @@ function ProfilePage() {
       profileToolbarTitleRef.current.style.opacity = `${Math.max(0, 1 - progress)}`;
       profileToolbarTitleRef.current.style.transform = `translateY(${-8 * progress}px)`;
     }
-    const avatarWrap = profileAvatarRef.current;
     if (avatarWrap) {
-      avatarWrap.style.setProperty('--profile-avatar-width', `${avatarWidth}px`);
-      avatarWrap.style.setProperty('--profile-avatar-height', `${avatarHeight}px`);
-      const width = avatarWrap.offsetWidth;
-      const height = avatarWrap.offsetHeight;
-      const scaleX = profileNormalAvatarWidthRef.current / width;
-      const scaleY = profileNormalAvatarHeightRef.current / height;
-      const translateY = profileNormalAvatarTopRef.current
-        - (height - profileNormalAvatarHeightRef.current) / 2;
-      avatarWrap.style.transformOrigin = 'center center';
-      avatarWrap.style.transform = `translate(-50%, ${translateY}px) scale(${scaleX}, ${scaleY})`;
+      avatarWrap.style.transform = `translate(-50%, ${profileNormalAvatarTopRef.current}px)`;
       avatarWrap.style.clipPath = 'inset(0 round 50%)';
       void avatarWrap.offsetWidth;
       requestAnimationFrame(() => {
         if (!profileBannerExpandedRef.current) return;
         avatarWrap.style.transition = '';
-        avatarWrap.style.transform = 'translate(-50%, 0px) scale(1, 1)';
-        avatarWrap.style.clipPath = '';
+        avatarWrap.style.setProperty('--profile-avatar-width', `${avatarWidth}px`);
+        avatarWrap.style.setProperty('--profile-avatar-height', `${avatarHeight}px`);
+        avatarWrap.style.transform = 'translate(-50%, 0px)';
+        avatarWrap.style.clipPath = 'inset(0 round 0%)';
       });
     }
   }
