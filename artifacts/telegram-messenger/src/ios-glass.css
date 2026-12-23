@@ -2628,3 +2628,27 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 :root[data-theme="dark"] .mono-tabbar {
   background: linear-gradient(135deg, rgba(25, 37, 53, .97), rgba(14, 24, 38, .95) 52%, rgba(24, 36, 52, .97));
 }
+
+.mono-screen-header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg-edge) 35%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.page-content,
+.conversation-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.page-content::-webkit-scrollbar,
+.conversation-list::-webkit-scrollbar {
+  display: none;
+}
