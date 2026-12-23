@@ -3464,3 +3464,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 :root[data-theme="light"] .mono-tabbar {
   background: rgba(255, 255, 255, .96) !important;
 }
+
+.mono-settings-group > .mono-settings-list > .mono-settings-row--detailed:last-child {
+  border-bottom: 0 !important;
+}
