@@ -1866,6 +1866,10 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 .mono-settings-row--plain-icon > .mono-settings-icon {
   border-radius: 0;
   background: transparent !important;
+  color: var(--text);
+}
+
+.mono-settings-row--plain-icon > svg {
   color: var(--text-2);
 }
 
