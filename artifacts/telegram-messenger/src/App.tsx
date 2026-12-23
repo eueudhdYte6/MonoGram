@@ -3135,12 +3135,10 @@ function SettingsPage() {
   ];
   const privacyVisibilityLabels: Record<PrivacyVisibility, string> = {
     everyone: 'Все',
-    contacts: 'Контакты',
     nobody: 'Никто',
   };
   const privacyVisibilityOptions: { value: PrivacyVisibility; description: string }[] = [
     { value: 'everyone', description: 'Все пользователи MonoGram' },
-    { value: 'contacts', description: 'Только ваши контакты' },
     { value: 'nobody', description: 'Никто' },
   ];
   const privacyPreferences = privacyQuery.data ?? defaultPrivacyPreferences;
@@ -3387,21 +3385,22 @@ function SettingsPage() {
               : 'Заблокированные пользователи не смогут связываться с вами.'}</p>
           </section>;
         } else if (privacyItem) {
-          content = <section className="mono-settings-panel">
+          content = <section className="mono-settings-panel" role="radiogroup" aria-label={privacyItem.label}>
             <h2>{privacyItem.label}</h2>
             {privacyVisibilityOptions.map(option => {
               const selected = privacyPreferences[privacyItem.key] === option.value;
               return <button
-                className="mono-language-option"
+                className="mono-language-option mono-privacy-choice"
                 type="button"
                 key={option.value}
-                aria-pressed={selected}
+                role="radio"
+                aria-checked={selected}
                 disabled={savePrivacyPreference.isPending}
                 onClick={() => savePrivacyPreference.mutate({ key: privacyItem.key, value: option.value })}
                 data-testid={`privacy-${privacyItem.key}-${option.value}`}
               >
                 <span><b>{privacyVisibilityLabels[option.value]}</b><small>{option.description}</small></span>
-                {selected && <Check size={19}/>}
+                <span className={`mono-privacy-radio${selected ? ' is-selected' : ''}`} aria-hidden="true"/>
               </button>;
             })}
             {privacyQuery.isError && <p className="mono-contact-error" role="alert">Не удалось загрузить настройки конфиденциальности.</p>}

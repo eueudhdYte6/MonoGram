@@ -47,27 +47,64 @@ update public.profiles set username = null where username ~ '^demo_[0-9a-f]{12}$
 create table if not exists public.user_privacy_preferences (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   phone_number text not null default 'nobody'
-    check (phone_number in ('everyone', 'contacts', 'nobody')),
+    check (phone_number in ('everyone', 'nobody')),
   last_seen text not null default 'everyone'
-    check (last_seen in ('everyone', 'contacts', 'nobody')),
+    check (last_seen in ('everyone', 'nobody')),
   profile_photos text not null default 'everyone'
-    check (profile_photos in ('everyone', 'contacts', 'nobody')),
+    check (profile_photos in ('everyone', 'nobody')),
   message_forwarding text not null default 'nobody'
-    check (message_forwarding in ('everyone', 'contacts', 'nobody')),
+    check (message_forwarding in ('everyone', 'nobody')),
   calls text not null default 'nobody'
-    check (calls in ('everyone', 'contacts', 'nobody')),
+    check (calls in ('everyone', 'nobody')),
   voice_messages text not null default 'everyone'
-    check (voice_messages in ('everyone', 'contacts', 'nobody')),
+    check (voice_messages in ('everyone', 'nobody')),
   messages text not null default 'everyone'
-    check (messages in ('everyone', 'contacts', 'nobody')),
+    check (messages in ('everyone', 'nobody')),
   birthday text not null default 'everyone'
-    check (birthday in ('everyone', 'contacts', 'nobody')),
+    check (birthday in ('everyone', 'nobody')),
   gifts text not null default 'everyone'
-    check (gifts in ('everyone', 'contacts', 'nobody')),
+    check (gifts in ('everyone', 'nobody')),
   about text not null default 'everyone'
-    check (about in ('everyone', 'contacts', 'nobody')),
+    check (about in ('everyone', 'nobody')),
   updated_at timestamptz not null default now()
 );
+
+update public.user_privacy_preferences
+set
+  phone_number = case when phone_number = 'contacts' then 'nobody' else phone_number end,
+  last_seen = case when last_seen = 'contacts' then 'nobody' else last_seen end,
+  profile_photos = case when profile_photos = 'contacts' then 'nobody' else profile_photos end,
+  message_forwarding = case when message_forwarding = 'contacts' then 'nobody' else message_forwarding end,
+  calls = case when calls = 'contacts' then 'nobody' else calls end,
+  voice_messages = case when voice_messages = 'contacts' then 'nobody' else voice_messages end,
+  messages = case when messages = 'contacts' then 'nobody' else messages end,
+  birthday = case when birthday = 'contacts' then 'nobody' else birthday end,
+  gifts = case when gifts = 'contacts' then 'nobody' else gifts end,
+  about = case when about = 'contacts' then 'nobody' else about end;
+
+alter table public.user_privacy_preferences
+  drop constraint if exists user_privacy_preferences_phone_number_check,
+  drop constraint if exists user_privacy_preferences_last_seen_check,
+  drop constraint if exists user_privacy_preferences_profile_photos_check,
+  drop constraint if exists user_privacy_preferences_message_forwarding_check,
+  drop constraint if exists user_privacy_preferences_calls_check,
+  drop constraint if exists user_privacy_preferences_voice_messages_check,
+  drop constraint if exists user_privacy_preferences_messages_check,
+  drop constraint if exists user_privacy_preferences_birthday_check,
+  drop constraint if exists user_privacy_preferences_gifts_check,
+  drop constraint if exists user_privacy_preferences_about_check;
+
+alter table public.user_privacy_preferences
+  add constraint user_privacy_preferences_phone_number_check check (phone_number in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_last_seen_check check (last_seen in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_profile_photos_check check (profile_photos in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_message_forwarding_check check (message_forwarding in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_calls_check check (calls in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_voice_messages_check check (voice_messages in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_messages_check check (messages in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_birthday_check check (birthday in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_gifts_check check (gifts in ('everyone', 'nobody')),
+  add constraint user_privacy_preferences_about_check check (about in ('everyone', 'nobody'));
 
 create table if not exists public.star_wallets (
   user_id uuid primary key references public.profiles(id) on delete cascade,
