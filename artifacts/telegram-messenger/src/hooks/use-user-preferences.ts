@@ -11,6 +11,7 @@ export type UserPreferences = {
   chatWallpaper: ChatWallpaper;
   chatAccent: ChatAccent;
   chatNameColor: ChatNameColor;
+  theme: 'system' | 'light' | 'dark';
 };
 
 export type ChatWallpaper = 'default' | 'blue' | 'green' | 'warm';
@@ -29,6 +30,7 @@ const defaults: UserPreferences = {
   chatWallpaper: 'default',
   chatAccent: 'blue',
   chatNameColor: 'default',
+  theme: 'system',
 };
 
 const eventName = 'monogram:user-preferences-changed';
@@ -54,6 +56,7 @@ export function readUserPreferences(userId: string): UserPreferences {
       chatWallpaper: parsed.chatWallpaper && chatWallpapers.includes(parsed.chatWallpaper) ? parsed.chatWallpaper : defaults.chatWallpaper,
       chatAccent: parsed.chatAccent && chatAccents.includes(parsed.chatAccent) ? parsed.chatAccent : defaults.chatAccent,
       chatNameColor: parsed.chatNameColor && chatNameColors.includes(parsed.chatNameColor) ? parsed.chatNameColor : defaults.chatNameColor,
+      theme: parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system' ? parsed.theme : defaults.theme,
     };
   } catch {
     return defaults;

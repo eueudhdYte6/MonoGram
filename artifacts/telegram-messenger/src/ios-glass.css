@@ -44,7 +44,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --blue: #4aa3f0;
     --blue-2: #3390ec;
@@ -69,6 +69,32 @@
     --bubble-in-text: #f2f6fa;
     --chat-bg: linear-gradient(165deg, #0d1a29 0%, #111a2b 50%, #0c211f 100%);
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --blue: #4aa3f0;
+  --blue-2: #3390ec;
+  --bg-a: #0c1623;
+  --bg-b: #131a2c;
+  --bg-c: #0c1f27;
+  --bg-edge: #0e1824;
+  --text: #f2f6fa;
+  --text-2: rgba(196, 210, 226, .72);
+  --text-3: rgba(196, 210, 226, .42);
+  --sep: rgba(255, 255, 255, .09);
+  --glass: rgba(34, 46, 64, .42);
+  --glass-strong: rgba(32, 44, 61, .96);
+  --glass-border: rgba(255, 255, 255, .22);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 rgba(255, 255, 255, .07);
+  --glass-shadow: 0 10px 36px rgba(0, 0, 0, .38);
+  --glass-action-shadow: 0 6px 18px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .16);
+  --glass-card: rgba(30, 42, 58, .58);
+  --tint: rgba(74, 163, 240, .2);
+  --hover: rgba(255, 255, 255, .07);
+  --bubble-in: #1f2d3d;
+  --bubble-in-text: #f2f6fa;
+  --chat-bg: linear-gradient(165deg, #0d1a29 0%, #111a2b 50%, #0c211f 100%);
 }
 
 /* ---------- Основа ---------- */
@@ -1229,7 +1255,7 @@ a[href="/stars"] .mono-settings-icon { background: linear-gradient(155deg, #ffd2
   --sidebar: 210 40% 96%; --sidebar-foreground: 213 40% 10%; --sidebar-border: 214 20% 86%;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: 213 34% 9%; --foreground: 210 25% 94%;
     --border: 213 22% 20%; --input: 213 22% 20%; --ring: 205 84% 63%;
     --card-foreground: 210 25% 94%;
@@ -1240,6 +1266,17 @@ a[href="/stars"] .mono-settings-icon { background: linear-gradient(155deg, #ffd2
     --accent: 211 25% 18%; --accent-foreground: 210 25% 94%;
     --sidebar: 213 34% 9%; --sidebar-foreground: 210 25% 94%; --sidebar-border: 213 22% 20%;
   }
+}
+:root[data-theme="dark"] {
+  --background: 213 34% 9%; --foreground: 210 25% 94%;
+  --border: 213 22% 20%; --input: 213 22% 20%; --ring: 205 84% 63%;
+  --card-foreground: 210 25% 94%;
+  --popover: 211 29% 14%; --popover-foreground: 210 25% 94%; --popover-border: 213 22% 20%;
+  --primary: 205 84% 63%; --primary-foreground: 213 34% 9%;
+  --secondary: 211 25% 17%; --secondary-foreground: 210 25% 94%;
+  --muted: 211 25% 17%; --muted-foreground: 212 15% 64%;
+  --accent: 211 25% 18%; --accent-foreground: 210 25% 94%;
+  --sidebar: 213 34% 9%; --sidebar-foreground: 210 25% 94%; --sidebar-border: 213 22% 20%;
 }
 html, body { background-color: var(--bg-edge); color: var(--text); }
 
