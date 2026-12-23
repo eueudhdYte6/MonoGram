@@ -3164,7 +3164,7 @@ function SettingsPage() {
     const Icon = item.icon;
     const content = <>
       <span className="mono-settings-icon" style={{ background: item.color }}><Icon size={19} /></span>
-      <span><b>{item.label}</b><small>{item.description}</small></span>
+      <span><b>{item.label}</b></span>
       {item.value !== undefined && <strong className="mono-settings-value">{item.value}</strong>}
       <ArrowRight size={17} />
     </>;
@@ -3426,7 +3426,7 @@ function SettingsPage() {
     {visibleSettingsRows.length > 0 && <section className="mono-settings-group" aria-label="Настройки приложения">
       <Link className="mono-settings-brand-row" href="/settings/monogram">
         <span className="mono-settings-icon"><MessageCircle size={19}/></span>
-        <span><b>Настройки MonoGram</b><small>Основные параметры приложения</small></span>
+        <span><b>Настройки MonoGram</b></span>
         <ArrowRight size={17}/>
       </Link>
       <div className="mono-settings-list">{visibleSettingsRows.map(renderRow)}</div>
@@ -3434,7 +3434,7 @@ function SettingsPage() {
     {visibleMoneyRows.length > 0 && <section className="mono-settings-money" aria-label="Деньги и сервисы">
       {matches('Деньги баланс звёзды покупки') && <Link className="mono-settings-brand-row mono-settings-money-heading" href="/stars">
         <span className="mono-settings-icon"><Wallet size={19}/></span>
-        <span><b>Деньги</b><small>Баланс MonoGram</small></span>
+        <span><b>Деньги</b></span>
         <ArrowRight size={17}/>
       </Link>}
       <div className="mono-settings-list">{visibleMoneyRows.map(renderRow)}</div>
