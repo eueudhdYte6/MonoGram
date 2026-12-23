@@ -8,6 +8,7 @@ export type Profile = {
   bio: string;
   avatarUrl: string | null;
   lastSeen: string | null;
+  lastSeenVisibility: PrivacyVisibility;
   phone: string | null;
   collectibleUsernames: CollectibleUsername[];
 };

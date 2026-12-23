@@ -120,6 +120,7 @@ function toProfile(
     bio: privacy?.about === 'nobody' ? '' : row.bio ?? '',
     avatarUrl: privacy?.profilePhotos === 'nobody' ? null : row.avatar_url,
     lastSeen: privacy?.lastSeen === 'nobody' ? null : row.last_seen,
+    lastSeenVisibility: privacy?.lastSeen ?? 'everyone',
     phone: privacy?.phoneNumber === 'nobody' ? null : phone,
     collectibleUsernames,
   };
@@ -687,9 +688,13 @@ router.get('/chats', handleRoute(async (req, res) => {
   checkError(membersResult.error);
   checkError(messagesResult.error);
   const members = membersResult.data ?? [];
-  const personIds = [...new Set(members.filter(row => row.user_id !== id).map(row => row.user_id))];
+  const activeConversationIds = new Set(
+    (messagesResult.data ?? []).map(row => row.conversation_id),
+  );
+  const activeMembers = members.filter(row => activeConversationIds.has(row.conversation_id));
+  const personIds = [...new Set(activeMembers.filter(row => row.user_id !== id).map(row => row.user_id))];
   const peerLastReadByConversation = new Map(
-    members.filter(row => row.user_id !== id).map(row => [row.conversation_id, row.last_read_at]),
+    activeMembers.filter(row => row.user_id !== id).map(row => [row.conversation_id, row.last_read_at]),
   );
   if (!personIds.length) {
     res.json([]);
@@ -714,7 +719,7 @@ router.get('/chats', handleRoute(async (req, res) => {
     ),
   ]));
   const personByConversation = new Map<string, ReturnType<typeof toProfile>>();
-  for (const member of members) {
+  for (const member of activeMembers) {
     if (member.user_id === id) continue;
     const profile = profiles.get(member.user_id);
     if (profile) personByConversation.set(member.conversation_id, profile);
@@ -743,6 +748,7 @@ router.get('/chats', handleRoute(async (req, res) => {
     });
   }
   res.json(conversationIds
+    .filter(conversationId => activeConversationIds.has(conversationId))
     .map(conversationId => ({
       id: conversationId,
       person: personByConversation.get(conversationId),
