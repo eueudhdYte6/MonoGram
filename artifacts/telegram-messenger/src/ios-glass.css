@@ -3101,3 +3101,61 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-details-header h1,
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-status {
+  color: #fff !important;
+}
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-head-content::before {
+  background: linear-gradient(to bottom, transparent 0%, rgba(8, 14, 24, .38) 34%, rgba(8, 14, 24, .96) 100%);
+  opacity: 1;
+}
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-toolbar::before {
+  content: none;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-toolbar .mono-screen-header-actions > button {
+  background: rgba(20, 28, 40, .42);
+  color: #fff;
+}
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-toolbar .mono-screen-header-actions > button svg {
+  color: #fff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-details-header h1,
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-status {
+    color: #fff !important;
+  }
+
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-head-content::before {
+    background: linear-gradient(to bottom, transparent 0%, rgba(8, 14, 24, .38) 34%, rgba(8, 14, 24, .96) 100%);
+    opacity: 1;
+  }
+
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-toolbar::before {
+    content: none;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-toolbar .mono-screen-header-actions > button {
+    background: rgba(20, 28, 40, .42);
+    color: #fff;
+  }
+
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-toolbar .mono-screen-header-actions > button svg {
+    color: #fff;
+  }
+}
