@@ -3468,3 +3468,14 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
 .mono-settings-group > .mono-settings-list > .mono-settings-row--detailed:last-child {
   border-bottom: 0 !important;
 }
+
+.mono-screen-header::before,
+.dialog::before,
+[role="dialog"]:not(.message-image-viewer)::before,
+[role="alertdialog"]::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
