@@ -1863,6 +1863,12 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   border-radius: 12px;
 }
 
+.mono-settings-row--plain-icon > .mono-settings-icon {
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--text-2);
+}
+
 .mono-settings-value {
   flex: none;
   color: var(--blue);
