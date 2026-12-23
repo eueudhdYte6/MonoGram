@@ -68,6 +68,8 @@
     --bubble-in: #1f2d3d;
     --bubble-in-text: #f2f6fa;
     --chat-bg: linear-gradient(165deg, #0d1a29 0%, #111a2b 50%, #0c211f 100%);
+    --body-glow-blue: rgba(51, 144, 236, .2);
+    --body-glow-violet: rgba(122, 107, 240, .2);
   }
 }
 
@@ -95,6 +97,8 @@
   --bubble-in: #1f2d3d;
   --bubble-in-text: #f2f6fa;
   --chat-bg: linear-gradient(165deg, #0d1a29 0%, #111a2b 50%, #0c211f 100%);
+  --body-glow-blue: rgba(51, 144, 236, .2);
+  --body-glow-violet: rgba(122, 107, 240, .2);
 }
 
 /* ---------- Основа ---------- */
@@ -103,6 +107,8 @@ body {
   margin: 0;
   background-color: var(--bg-edge);
   background-image:
+    radial-gradient(50% 40% at 85% 0%, var(--body-glow-blue, transparent), transparent 70%),
+    radial-gradient(45% 45% at 0% 95%, var(--body-glow-violet, transparent), transparent 70%),
     radial-gradient(60% 40% at 85% 6%, color-mix(in srgb, var(--bg-c) 100%, transparent), transparent 70%),
     radial-gradient(55% 45% at 6% 92%, color-mix(in srgb, var(--bg-b) 100%, transparent), transparent 70%),
     linear-gradient(170deg, var(--bg-a), var(--bg-edge));
