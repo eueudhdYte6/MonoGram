@@ -3577,3 +3577,15 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28) !important;
   }
 }
+
+@media (max-width: 680px) {
+  #root .workspace .chat-open .chat-topbar,
+  #root .workspace .chat-open .composer {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-radius: 0 !important;
+  }
+}
