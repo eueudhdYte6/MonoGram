@@ -3333,8 +3333,8 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   background-image: var(--tg-glass-gradient) !important;
   border: 1px solid var(--tg-glass-border) !important;
   box-shadow: var(--tg-glass-shadow) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
-  backdrop-filter: blur(24px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
 }
 
 :root:not([data-theme="dark"]) :is(
@@ -3368,16 +3368,6 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   background-color: var(--tg-glass-window-fill) !important;
   background-image: var(--tg-glass-window-gradient) !important;
   box-shadow: var(--tg-glass-window-shadow) !important;
-}
-
-:is(.chat-topbar, .composer, .page-header),
-:is(.chat-topbar, .composer, .page-header)::before,
-:is(.chat-topbar, .composer, .page-header)::after {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
 }
 
 .overline {
@@ -3558,4 +3548,12 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     transform 320ms cubic-bezier(.2, .8, .2, 1),
     clip-path 320ms cubic-bezier(.2, .8, .2, 1),
     -webkit-clip-path 320ms cubic-bezier(.2, .8, .2, 1);
+}
+
+:root:not([data-theme="light"]) .chat-stage,
+:root[data-theme="dark"] .chat-stage {
+  background-image:
+    radial-gradient(50% 40% at 85% 0%, rgba(51, 144, 236, .22), transparent 70%),
+    radial-gradient(45% 45% at 0% 95%, rgba(122, 107, 240, .18), transparent 70%),
+    var(--chat-bg) !important;
 }
