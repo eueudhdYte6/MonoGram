@@ -3,11 +3,11 @@ import { createPortal } from 'react-dom';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Route, Switch, Router as WouterRouter, Link, useLocation, useParams } from 'wouter';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
-import { messengerKeys, useChats, useChannels, useCreateChannel, useCreatePost, useJoinChannel, useMessages, usePosts, useProfile, useSaveProfile, useSendMessage, useSendStars, useSetMessagePinned, useStartConversation, useToggleMessageReaction, useTypingStatus, useUserSearch, useWallet } from '@/hooks/use-messenger';
+import { messengerKeys, useChats, useChannels, useCreateChannel, useCreatePost, useJoinChannel, useMessages, usePosts, usePrivacyPreferences, useProfile, useSaveProfile, useSavePrivacyPreference, useSendMessage, useSendStars, useSetMessagePinned, useStartConversation, useToggleMessageReaction, useTypingStatus, useUserSearch, useWallet } from '@/hooks/use-messenger';
 import { usePresence } from '@/hooks/use-presence';
 import { useChatReadState } from '@/hooks/use-chat-read-state';
 import { useUserPreferences, type ChatAccent, type ChatNameColor, type ChatWallpaper } from '@/hooks/use-user-preferences';
-import { deleteConversation, deleteMessage, forwardMessage, setTypingStatus, uploadMessagePhoto, type Channel, type ChannelPost, type CollectibleUsernameCard, type Conversation, type DirectMessage, type Profile } from '@/lib/messenger';
+import { defaultPrivacyPreferences, deleteConversation, deleteMessage, forwardMessage, setTypingStatus, uploadMessagePhoto, type Channel, type ChannelPost, type CollectibleUsernameCard, type Conversation, type DirectMessage, type PrivacyPreferenceKey, type PrivacyVisibility, type Profile } from '@/lib/messenger';
 import { apiBlobRequest, apiRequest } from '@/lib/api';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -743,12 +743,16 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const [unreadChatsCount, setUnreadChatsCount] = useState(0);
   const profileQuery = useProfile(user?.id || '');
   const chatsQuery = useChats(user?.id || '');
+  const privacyQuery = usePrivacyPreferences(user?.id || '');
   const { preferences } = useUserPreferences(user?.id || '');
   useLayoutEffect(() => {
     if (preferences.theme === 'system') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.dataset.theme = preferences.theme;
   }, [preferences.theme]);
-  usePresence(user?.id, preferences.showOnlineStatus);
+  usePresence(
+    user?.id,
+    preferences.showOnlineStatus && privacyQuery.data?.lastSeen !== 'nobody',
+  );
   const lastMessagesRef = useRef<{ userId: string; ids: Map<string, string> } | null>(null);
   const profile = profileQuery.data;
   const inConversation = path.startsWith('/chat/');
@@ -3078,6 +3082,8 @@ function SettingsPage() {
   const [path, setPath] = useLocation();
   const profileQuery = useProfile(user?.id || '');
   const walletQuery = useWallet(user?.id || '');
+  const privacyQuery = usePrivacyPreferences(user?.id || '');
+  const savePrivacyPreference = useSavePrivacyPreference(user?.id || '');
   const profile = profileQuery.data;
   const { preferences, updatePreference } = useUserPreferences(user?.id || '');
   const [error, setError] = useState('');
@@ -3088,6 +3094,9 @@ function SettingsPage() {
   const settingsMenuRef = useDismissOnOutside<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
   const [confirmCacheClear, setConfirmCacheClear] = useState(false);
   const section = path.startsWith('/settings/') ? path.slice('/settings/'.length).split('/')[0] : '';
+  const privacyKey = path.startsWith('/settings/privacy/')
+    ? path.slice('/settings/privacy/'.length)
+    : '';
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -3105,6 +3114,50 @@ function SettingsPage() {
     value?: string;
     testId: string;
   };
+  type PrivacyItem = {
+    key: PrivacyPreferenceKey;
+    label: string;
+    icon: typeof Phone;
+    color: string;
+  };
+  const privacyItems: PrivacyItem[] = [
+    { key: 'phoneNumber', label: 'Номер телефона', icon: Phone, color: '#3390ec' },
+    { key: 'lastSeen', label: 'Время захода', icon: MessageCircle, color: '#32b56a' },
+    { key: 'profilePhotos', label: 'Фотографии профиля', icon: ImagePlus, color: '#477dff' },
+    { key: 'messageForwarding', label: 'Пересылка сообщений', icon: Forward, color: '#df5361' },
+    { key: 'calls', label: 'Звонки', icon: Phone, color: '#32b56a' },
+    { key: 'voiceMessages', label: 'Голосовые сообщения', icon: Mic, color: '#477dff' },
+    { key: 'messages', label: 'Сообщения', icon: MessageCircle, color: '#3390ec' },
+    { key: 'birthday', label: 'День рождения', icon: Star, color: '#e6a02f' },
+    { key: 'gifts', label: 'Подарки', icon: Gift, color: '#a45ad8' },
+    { key: 'about', label: 'О себе', icon: AtSign, color: '#18a9c6' },
+  ];
+  const privacyVisibilityLabels: Record<PrivacyVisibility, string> = {
+    everyone: 'Все',
+    contacts: 'Контакты',
+    nobody: 'Никто',
+  };
+  const privacyVisibilityOptions: { value: PrivacyVisibility; description: string }[] = [
+    { value: 'everyone', description: 'Все пользователи MonoGram' },
+    { value: 'contacts', description: 'Только ваши контакты' },
+    { value: 'nobody', description: 'Никто' },
+  ];
+  const privacyPreferences = privacyQuery.data ?? defaultPrivacyPreferences;
+  const privacyItem = privacyItems.find(item => item.key === privacyKey);
+  const privacyRows: SettingsMenuRow[] = privacyItems.map(item => ({
+    label: item.label,
+    description: '',
+    icon: item.icon,
+    color: item.color,
+    href: `/settings/privacy/${item.key}`,
+    value: privacyVisibilityLabels[privacyPreferences[item.key]],
+    testId: `privacy-${item.key}`,
+  }));
+  const securityRows: SettingsMenuRow[] = [
+    { label: 'Облачный пароль', description: '', icon: Shield, color: '#3390ec', href: '/settings/privacy/cloud-password', value: 'Вкл.', testId: 'privacy-cloud-password' },
+    { label: 'Чёрный список', description: '', icon: LockKeyhole, color: '#df5361', href: '/settings/privacy/blacklist', value: '0', testId: 'privacy-blacklist' },
+    { label: 'Устройства', description: '', icon: Laptop, color: '#18a9c6', href: '/settings/devices', value: '1', testId: 'privacy-devices' },
+  ];
   const settingsRows: SettingsMenuRow[] = [
     { label: 'Аккаунт', description: 'Имя, номер и имя пользователя', icon: CircleUserRound, color: '#3390ec', href: '/profile/edit', testId: 'settings-account' },
     ...(user?.isAdmin ? [{ label: 'Админ-панель', description: 'Выдача звёзд пользователям', icon: Shield, color: '#477dff', href: '/admin', testId: 'settings-admin' }] : []),
@@ -3322,11 +3375,51 @@ function SettingsPage() {
         </>;
         break;
       case 'privacy':
-        content = <section className="mono-settings-panel">
-          <h2>Статус в сети</h2>
-          <SettingsSwitch label="Показывать статус «в сети»" description="Если выключить, MonoGram перестанет сообщать другим пользователям, что вы в сети" checked={preferences.showOnlineStatus} onChange={value => updatePreference('showOnlineStatus', value)} testId="switch-online-status"/>
-          <p className="mono-settings-explainer">Вы по-прежнему сможете видеть статус других пользователей.</p>
-        </section>;
+        if (privacyKey === 'cloud-password' || privacyKey === 'blacklist') {
+          const isCloudPassword = privacyKey === 'cloud-password';
+          content = <section className="mono-settings-feature-screen">
+            <span className="mono-settings-feature-icon">{isCloudPassword ? <Shield size={25}/> : <LockKeyhole size={25}/>}</span>
+            <h2>{isCloudPassword ? 'Облачный пароль' : 'Чёрный список'}</h2>
+            <p>{isCloudPassword
+              ? 'Облачный пароль включён для защиты аккаунта.'
+              : 'Заблокированные пользователи не смогут связываться с вами.'}</p>
+          </section>;
+        } else if (privacyItem) {
+          content = <section className="mono-settings-panel">
+            <h2>{privacyItem.label}</h2>
+            {privacyVisibilityOptions.map(option => {
+              const selected = privacyPreferences[privacyItem.key] === option.value;
+              return <button
+                className="mono-language-option"
+                type="button"
+                key={option.value}
+                aria-pressed={selected}
+                disabled={savePrivacyPreference.isPending}
+                onClick={() => savePrivacyPreference.mutate({ key: privacyItem.key, value: option.value })}
+                data-testid={`privacy-${privacyItem.key}-${option.value}`}
+              >
+                <span><b>{privacyVisibilityLabels[option.value]}</b><small>{option.description}</small></span>
+                {selected && <Check size={19}/>}
+              </button>;
+            })}
+            {privacyQuery.isError && <p className="mono-contact-error" role="alert">Не удалось загрузить настройки конфиденциальности.</p>}
+            {savePrivacyPreference.isError && <p className="mono-contact-error" role="alert">Не удалось сохранить выбор.</p>}
+          </section>;
+        } else if (privacyKey) {
+          content = <StateBlock title="Раздел не найден" detail="Вернитесь к настройкам конфиденциальности." action="Назад" onAction={() => setPath('/settings/privacy')}/>;
+        } else {
+          content = <>
+            <section className="mono-settings-panel">
+              <h2>Безопасность</h2>
+              {securityRows.map(item => renderRow(item, false))}
+            </section>
+            <section className="mono-settings-panel">
+              <h2>Конфиденциальность</h2>
+              {privacyRows.map(item => renderRow(item, false))}
+            </section>
+            {privacyQuery.isError && <p className="mono-contact-error" role="alert">Не удалось загрузить настройки конфиденциальности.</p>}
+          </>;
+        }
         break;
       case 'notifications':
         content = <>
@@ -3389,10 +3482,13 @@ function SettingsPage() {
         content = <StateBlock title="Раздел не найден" detail="Вернитесь к списку настроек." action="К настройкам" onAction={() => setPath('/settings')}/>;
     }
 
+    const detailTitle = privacyItem?.label
+      || (privacyKey === 'cloud-password' ? 'Облачный пароль' : privacyKey === 'blacklist' ? 'Чёрный список' : sectionTitles[section] || 'Настройки');
+    const detailBackPath = section === 'privacy' && privacyKey ? '/settings/privacy' : '/settings';
     return <div className={`page-content mono-page mono-settings-detail-page ${section === 'chats' ? 'mono-settings-detail-content--chats' : ''}`}>
       <header className="mono-screen-header mono-settings-detail-header">
-        <button type="button" onClick={() => setPath('/settings')} aria-label="Назад к настройкам"><ArrowLeft size={21}/></button>
-        <h1>{sectionTitles[section] || 'Настройки'}</h1>
+        <button type="button" onClick={() => setPath(detailBackPath)} aria-label="Назад"><ArrowLeft size={21}/></button>
+        <h1>{detailTitle}</h1>
         <span aria-hidden="true"/>
       </header>
       <div className="mono-settings-detail-content">{content}</div>
@@ -3479,6 +3575,7 @@ function AppRoutes() {
     <Route path="/chat/:conversationId" component={ChatWorkspace}/>
     <Route path="/contacts" component={ContactsPage}/>
     <Route path="/settings" component={SettingsPage}/>
+    <Route path="/settings/privacy/:privacyKey" component={SettingsPage}/>
     <Route path="/settings/:section" component={SettingsPage}/>
     <Route path="/gifts" component={GiftShopPage}/>
     <Route path="/channels" component={ChannelsPage}/>

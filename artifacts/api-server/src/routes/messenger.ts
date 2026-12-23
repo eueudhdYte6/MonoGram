@@ -30,8 +30,49 @@ type CollectibleCard = CollectibleUsername & {
   ownerAvatarUrl: string | null;
 };
 
+type PrivacyVisibility = 'everyone' | 'contacts' | 'nobody';
+
+type PrivacyPreferences = {
+  phoneNumber: PrivacyVisibility;
+  lastSeen: PrivacyVisibility;
+  profilePhotos: PrivacyVisibility;
+  messageForwarding: PrivacyVisibility;
+  calls: PrivacyVisibility;
+  voiceMessages: PrivacyVisibility;
+  messages: PrivacyVisibility;
+  birthday: PrivacyVisibility;
+  gifts: PrivacyVisibility;
+  about: PrivacyVisibility;
+};
+
 const router: IRouter = Router();
 const profileFields = 'id, public_id, username, display_name, bio, avatar_url, last_seen';
+const privacyFields = 'phone_number, last_seen, profile_photos, message_forwarding, calls, voice_messages, messages, birthday, gifts, about';
+const privacyDefaults: PrivacyPreferences = {
+  phoneNumber: 'nobody',
+  lastSeen: 'everyone',
+  profilePhotos: 'everyone',
+  messageForwarding: 'nobody',
+  calls: 'nobody',
+  voiceMessages: 'everyone',
+  messages: 'everyone',
+  birthday: 'everyone',
+  gifts: 'everyone',
+  about: 'everyone',
+};
+const privacyColumnByKey: Record<keyof PrivacyPreferences, string> = {
+  phoneNumber: 'phone_number',
+  lastSeen: 'last_seen',
+  profilePhotos: 'profile_photos',
+  messageForwarding: 'message_forwarding',
+  calls: 'calls',
+  voiceMessages: 'voice_messages',
+  messages: 'messages',
+  birthday: 'birthday',
+  gifts: 'gifts',
+  about: 'about',
+};
+const privacyVisibilityValues = new Set<PrivacyVisibility>(['everyone', 'contacts', 'nobody']);
 const imageMessagePrefix = 'MONOGRAM_IMAGE_V1:';
 const imageGalleryMessagePrefix = 'MONOGRAM_IMAGES_V2:';
 const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -75,6 +116,27 @@ function toProfile(row: ProfileRow, collectibleUsernames: CollectibleUsername[] 
     avatarUrl: row.avatar_url,
     lastSeen: row.last_seen,
     collectibleUsernames,
+  };
+}
+
+function toPrivacyPreferences(row?: Record<string, unknown> | null): PrivacyPreferences {
+  const value = (key: keyof PrivacyPreferences, column: string) => {
+    const candidate = row?.[column];
+    return typeof candidate === 'string' && privacyVisibilityValues.has(candidate as PrivacyVisibility)
+      ? candidate as PrivacyVisibility
+      : privacyDefaults[key];
+  };
+  return {
+    phoneNumber: value('phoneNumber', 'phone_number'),
+    lastSeen: value('lastSeen', 'last_seen'),
+    profilePhotos: value('profilePhotos', 'profile_photos'),
+    messageForwarding: value('messageForwarding', 'message_forwarding'),
+    calls: value('calls', 'calls'),
+    voiceMessages: value('voiceMessages', 'voice_messages'),
+    messages: value('messages', 'messages'),
+    birthday: value('birthday', 'birthday'),
+    gifts: value('gifts', 'gifts'),
+    about: value('about', 'about'),
   };
 }
 
@@ -232,6 +294,38 @@ router.get('/profile', handleRoute(async (req, res) => {
   checkError(error);
   const collectibles = await getCollectibleUsernames(id);
   res.json(toProfile(data as ProfileRow, collectibles));
+}));
+
+router.get('/privacy', handleRoute(async (req, res) => {
+  const id = userId(req);
+  const { data, error } = await supabaseAdmin
+    .from('user_privacy_preferences')
+    .select(privacyFields)
+    .eq('user_id', id)
+    .maybeSingle();
+  checkError(error);
+  res.json(toPrivacyPreferences(data as Record<string, unknown> | null));
+}));
+
+router.patch('/privacy/:key', handleRoute(async (req, res) => {
+  const id = userId(req);
+  const key = req.params.key as keyof PrivacyPreferences;
+  const column = privacyColumnByKey[key];
+  const value = req.body?.value;
+  if (!column || typeof value !== 'string' || !privacyVisibilityValues.has(value as PrivacyVisibility)) {
+    throw apiError('Выберите корректный уровень конфиденциальности.');
+  }
+  const { data, error } = await supabaseAdmin
+    .from('user_privacy_preferences')
+    .upsert({
+      user_id: id,
+      [column]: value,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' })
+    .select(privacyFields)
+    .single();
+  checkError(error);
+  res.json(toPrivacyPreferences(data as Record<string, unknown>));
 }));
 
 router.post('/profile/avatar', handleRoute(async (req, res) => {
