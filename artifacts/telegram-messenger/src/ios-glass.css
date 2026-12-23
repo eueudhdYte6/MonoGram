@@ -3513,3 +3513,59 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+:root[data-theme="dark"] .chat-header-menu {
+  background: rgba(36, 46, 60, .96) !important;
+  background-image: none !important;
+}
+
+:root[data-theme="light"] .chat-header-menu {
+  background: rgba(255, 255, 255, .96) !important;
+  background-image: none !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chat-header-menu {
+    background: rgba(36, 46, 60, .96) !important;
+    background-image: none !important;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .chat-header-menu {
+    background: rgba(255, 255, 255, .96) !important;
+    background-image: none !important;
+  }
+}
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-details-header h1,
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-status {
+  color: var(--profile-overlay-text, #111) !important;
+}
+
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-actions.tg-profile-actions--expanded button,
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-actions.tg-profile-actions--expanded button span,
+:root[data-theme="light"] .tg-profile-page.tg-profile-banner-expanded .tg-profile-actions.tg-profile-actions--expanded button svg {
+  color: #18212b !important;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-details-header h1,
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-status {
+    color: var(--profile-overlay-text, #111) !important;
+  }
+
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-actions.tg-profile-actions--expanded button,
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-actions.tg-profile-actions--expanded button span,
+  :root:not([data-theme="dark"]) .tg-profile-page.tg-profile-banner-expanded .tg-profile-actions.tg-profile-actions--expanded button svg {
+    color: #18212b !important;
+  }
+}
+
+.tg-profile-page.tg-profile-banner-expanded .tg-profile-avatar-wrap,
+.tg-profile-page.tg-profile-collapsing .tg-profile-avatar-wrap {
+  transition:
+    transform 320ms cubic-bezier(.2, .8, .2, 1),
+    clip-path 320ms cubic-bezier(.2, .8, .2, 1),
+    -webkit-clip-path 320ms cubic-bezier(.2, .8, .2, 1);
+}
