@@ -3,11 +3,11 @@ import { createPortal } from 'react-dom';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Route, Switch, Router as WouterRouter, Link, useLocation, useParams } from 'wouter';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
-import { messengerKeys, useChats, useChannels, useCreateChannel, useCreatePost, useGiftInventory, useGifts, useJoinChannel, useMessages, usePosts, usePrivacyPreferences, useProfile, usePurchaseGift, useSaveProfile, useSavePrivacyPreference, useSendGift, useSendMessage, useSendStars, useSetMessagePinned, useStartConversation, useToggleGiftVisibility, useToggleMessageReaction, useTypingStatus, useUserSearch, useWallet } from '@/hooks/use-messenger';
+import { messengerKeys, useChats, useChannels, useCreateChannel, useCreatePost, useGifts, useJoinChannel, useMessages, usePosts, usePrivacyPreferences, useProfile, usePurchaseGift, useSaveProfile, useSavePrivacyPreference, useSendGift, useSendMessage, useSendStars, useSetMessagePinned, useStartConversation, useToggleGiftVisibility, useToggleMessageReaction, useTypingStatus, useUserSearch, useWallet } from '@/hooks/use-messenger';
 import { usePresence } from '@/hooks/use-presence';
 import { useChatReadState } from '@/hooks/use-chat-read-state';
 import { useUserPreferences, type ChatAccent, type ChatNameColor, type ChatWallpaper } from '@/hooks/use-user-preferences';
-import { defaultPrivacyPreferences, deleteConversation, deleteMessage, forwardMessage, setTypingStatus, uploadGiftAsset, uploadMessagePhoto, type Channel, type ChannelPost, type CollectibleUsernameCard, type Conversation, type DirectMessage, type Gift as GiftData, type GiftInventory, type PrivacyPreferenceKey, type PrivacyVisibility, type Profile } from '@/lib/messenger';
+import { defaultPrivacyPreferences, deleteConversation, deleteMessage, forwardMessage, setTypingStatus, uploadGiftAsset, uploadMessagePhoto, type Channel, type ChannelPost, type CollectibleUsernameCard, type Conversation, type DirectMessage, type Gift as GiftData, type PrivacyPreferenceKey, type PrivacyVisibility, type Profile } from '@/lib/messenger';
 import { apiBlobRequest, apiRequest } from '@/lib/api';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -439,27 +439,14 @@ const MessageRow = memo(function MessageRow({
         />)}
         {images.length > 4 && <span className="message-image-gallery-count">+{images.length - 4}</span>}
       </div>}
-      {message.gift && <div
+      {message.gift && <button
+        type="button"
         className="gift-message-card"
-        role="button"
-        tabIndex={0}
         onClick={() => onOpenGift(message.gift!)}
-        onKeyDown={event => {
-          if (event.key === 'Enter' || event.key === ' ') onOpenGift(message.gift!);
-        }}
       >
         <GiftAsset gift={message.gift}/>
-        <button
-          type="button"
-          className="gift-message-card__view"
-          onClick={event => {
-            event.stopPropagation();
-            onOpenGift(message.gift!);
-          }}
-        >
-          Посмотреть
-        </button>
-      </div>}
+        <span className="gift-message-card__view">Посмотреть</span>
+      </button>}
       {message.content && <p>{message.content}</p>}
       <time>{clock(message.createdAt)} {mine && <Check size={12}/>}</time>
       {Boolean(message.reactions?.length) && <div className="message-reactions">
@@ -2713,10 +2700,12 @@ function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: strin
 function GiftShopPage() {
   const { user } = useAuth();
   const [, setPath] = useLocation();
-  const profileQuery = useProfile(user?.id || '');
+  const { recipientId } = useParams<{ recipientId?: string }>();
+  const profileQuery = useProfile(recipientId || user?.id || '');
   const walletQuery = useWallet(user?.id || '');
   const giftsQuery = useGifts();
   const purchaseGift = usePurchaseGift(user?.id || '');
+  const sendGift = useSendGift(user?.id || '');
   const [category, setCategory] = useState<'all' | 'collectible'>('all');
   const [selectedGift, setSelectedGift] = useState<GiftData | null>(null);
   const [purchaseError, setPurchaseError] = useState('');
@@ -2729,11 +2718,20 @@ function GiftShopPage() {
     setPurchaseError('');
     try {
       await purchaseGift.mutateAsync(gift.id);
+      let conversationId = '';
+      if (recipientId && recipientId !== user?.id) {
+        const sent = await sendGift.mutateAsync({ giftId: gift.id, targetId: recipientId });
+        conversationId = sent.conversationId;
+      }
       setSelectedGift(null);
       setStarBurst(true);
       window.setTimeout(() => setStarBurst(false), 900);
-      const saved = await apiRequest<{ conversationId: string }>('/api/messenger/gifts/saved-conversation');
-      setPath(`/chat/${encodeURIComponent(saved.conversationId)}`);
+      if (conversationId) {
+        setPath(`/chat/${encodeURIComponent(conversationId)}`);
+      } else {
+        const saved = await apiRequest<{ conversationId: string }>('/api/messenger/gifts/saved-conversation');
+        setPath(`/chat/${encodeURIComponent(saved.conversationId)}`);
+      }
     } catch (cause) {
       setPurchaseError(userError(cause, 'Не удалось купить подарок.'));
     }
@@ -2808,31 +2806,15 @@ function GiftShopPage() {
   </main>;
 }
 
-function GiftSendSheet({ onClose, onSent }: { onClose: () => void; onSent: (conversationId: string) => void }) {
+function GiftSendSheet({ onClose, onTargetSelected }: {
+  onClose: () => void;
+  onTargetSelected: (targetId: string) => void;
+}) {
   const { user } = useAuth();
   const profileQuery = useProfile(user?.id || '');
-  const inventoryQuery = useGiftInventory(user?.id || '');
-  const sendGift = useSendGift(user?.id || '');
   const [term, setTerm] = useState('');
-  const [target, setTarget] = useState<Profile | null>(null);
-  const [selected, setSelected] = useState<GiftInventory | null>(null);
-  const [error, setError] = useState('');
   const search = useUserSearch(term.trim().replace(/^@/, ''), user?.id || '');
   const canSearch = canSearchUsers(term.trim().replace(/^@/, ''));
-
-  async function sendSelected() {
-    if (!selected || !target) return;
-    setError('');
-    try {
-      const result = await sendGift.mutateAsync({
-        giftId: selected.giftId,
-        targetId: target.id,
-      });
-      onSent(result.conversationId);
-    } catch (cause) {
-      setError(userError(cause, 'Не удалось отправить подарок.'));
-    }
-  }
 
   return createPortal(
     <div className="gift-send-backdrop" role="presentation" onPointerDown={event => {
@@ -2844,61 +2826,22 @@ function GiftSendSheet({ onClose, onSent }: { onClose: () => void; onSent: (conv
           <h2>Отправить подарок</h2>
           <span aria-hidden="true"/>
         </header>
-        {selected
-          ? <div className="gift-send-selected">
-            <GiftAsset gift={selected.gift} className="gift-send-selected__asset"/>
-            <h3>{selected.gift.title}</h3>
-            <span className="gift-sheet__price"><Star size={20} fill="currentColor"/>{selected.gift.price}</span>
-            <div className="gift-send-target">
-              <button type="button" className={!target ? 'is-active' : ''} onClick={() => setTarget(profileQuery.data ?? null)}>
-                <Avatar profile={profileQuery.data} size="sm"/><span>Себе</span>
-              </button>
-              <label>
-                <Search size={16}/>
-                <input value={term} onChange={event => setTerm(event.currentTarget.value)} placeholder="Поиск человека"/>
-              </label>
-            </div>
-            {canSearch && <div className="gift-send-search">
-              {search.isLoading
-                ? <span>Ищем…</span>
-                : search.data?.map(person => <button type="button" key={person.id} onClick={() => setTarget(person)}>
-                  <Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span>
-                </button>)}
-            </div>}
-            {target && <p className="gift-send-recipient">Получатель: {target.displayName}</p>}
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <button type="button" className="primary-button" disabled={!target || sendGift.isPending} onClick={() => void sendSelected()}>
-              {sendGift.isPending ? 'Отправляем…' : 'Отправить'}
-            </button>
-          </div>
-          : <>
-            <div className="gift-send-target">
-              <button type="button" onClick={() => setTarget(profileQuery.data ?? null)}>
-                <Avatar profile={profileQuery.data} size="sm"/><span>Себе</span>
-              </button>
-              <label>
-                <Search size={16}/>
-                <input value={term} onChange={event => setTerm(event.currentTarget.value)} placeholder="Поиск человека"/>
-              </label>
-            </div>
-            {canSearch && <div className="gift-send-search">
-              {search.isLoading
-                ? <span>Ищем…</span>
-                : search.data?.map(person => <button type="button" key={person.id} onClick={() => setTarget(person)}>
-                  <Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span>
-                </button>)}
-            </div>}
-            {target && <p className="gift-send-recipient">Получатель: {target.displayName}</p>}
-            <h3>Ваши подарки</h3>
-            <div className="gift-send-list">
-              {inventoryQuery.isLoading
-                ? <span>Загружаем подарки…</span>
-                : inventoryQuery.data?.map(item => <button type="button" key={item.id} onClick={() => setSelected(item)}>
-                  <GiftAsset gift={item.gift}/>
-                  <span>{item.gift.title}</span>
-                </button>)}
-            </div>
-          </>}
+        <div className="gift-send-target">
+          <label>
+            <Search size={16}/>
+            <input value={term} onChange={event => setTerm(event.currentTarget.value)} placeholder="Поиск человека"/>
+          </label>
+          <button type="button" onClick={() => profileQuery.data && onTargetSelected(profileQuery.data.id)}>
+            <Avatar profile={profileQuery.data} size="sm"/><span>Себе</span>
+          </button>
+        </div>
+        {canSearch && <div className="gift-send-search">
+          {search.isLoading
+            ? <span>Ищем…</span>
+            : search.data?.map(person => <button type="button" key={person.id} onClick={() => onTargetSelected(person.id)}>
+              <Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span>
+            </button>)}
+        </div>}
       </section>
     </div>,
     document.body,
@@ -3881,7 +3824,7 @@ function SettingsPage() {
       case 'gift':
         content = <GiftSendSheet
           onClose={() => setPath('/settings')}
-          onSent={conversationId => setPath(`/chat/${encodeURIComponent(conversationId)}`)}
+          onTargetSelected={targetId => setPath(`/gifts/${encodeURIComponent(targetId)}`)}
         />;
         break;
       default:
@@ -3983,6 +3926,7 @@ function AppRoutes() {
     <Route path="/settings" component={SettingsPage}/>
     <Route path="/settings/privacy/:privacyKey" component={SettingsPage}/>
     <Route path="/settings/:section" component={SettingsPage}/>
+    <Route path="/gifts/:recipientId" component={GiftShopPage}/>
     <Route path="/gifts" component={GiftShopPage}/>
     <Route path="/channels" component={ChannelsPage}/>
     <Route path="/channels/:channelId" component={ChannelPage}/>
