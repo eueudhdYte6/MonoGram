@@ -2678,6 +2678,7 @@ function loadLottieData(url: string) {
 const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<ReturnType<typeof lottie.loadAnimation> | null>(null);
+  const animationStartedRef = useRef(false);
   const animationCompletedRef = useRef(false);
   const [visibleAssetUrl, setVisibleAssetUrl] = useState<string | null>(null);
   const [readySrc, setReadySrc] = useState<string | null>(null);
@@ -2702,18 +2703,23 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     void loadLottieData(gift.assetUrl)
       .then(data => {
         if (!active || !containerRef.current) return;
-        animationRef.current = lottie.loadAnimation({
+        const animation = lottie.loadAnimation({
           container: containerRef.current,
-          renderer: 'svg',
-          loop: 2,
+          renderer: 'canvas',
+          loop: false,
           autoplay: false,
           animationData: data,
         });
+        animation.pause();
+        animationRef.current = animation;
+        animationStartedRef.current = false;
         animationCompletedRef.current = false;
-        animationRef.current.setSubframe(false);
+        animation.setSubframe(false);
         setReadySrc(gift.assetUrl);
       })
-      .catch(() => undefined);
+      .catch(error => {
+        if (active) console.error('Failed to load gift animation:', error);
+      });
     return () => { active = false; };
   }, [gift.assetUrl, gift.assetType, isVisible]);
   useEffect(() => () => {
@@ -2735,10 +2741,11 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     if (!animation) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePlayback = () => {
-      if (!isVisible || document.hidden || reducedMotion.matches) {
+      if ((!isVisible && !animationStartedRef.current) || document.hidden || reducedMotion.matches) {
         animation.pause();
         if (reducedMotion.matches) animation.goToAndStop(0, true);
       } else if (!animationCompletedRef.current) {
+        animationStartedRef.current = true;
         animation.play();
       }
     };
@@ -3508,7 +3515,6 @@ function SettingsPage() {
   const { preferences, updatePreference } = useUserPreferences(user?.id || '');
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const settingsMenuRef = useDismissOnOutside<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
   const [confirmCacheClear, setConfirmCacheClear] = useState(false);
@@ -3521,8 +3527,6 @@ function SettingsPage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarError, setAvatarError] = useState('');
   const displayedProfile = profile && avatarPreview ? { ...profile, avatarUrl: avatarPreview } : profile;
-  const normalizedSearch = searchTerm.trim().toLocaleLowerCase('ru');
-  const matches = (value: string) => !normalizedSearch || value.toLocaleLowerCase('ru').includes(normalizedSearch);
   type SettingsMenuRow = {
     label: string;
     description: string;
@@ -3594,9 +3598,6 @@ function SettingsPage() {
     { label: 'Telegram для бизнеса', description: 'Каналы и публикации', icon: BriefcaseBusiness, color: '#df5361', href: '/channels', testId: 'settings-business' },
     { label: 'Отправить подарок', description: 'Выбрать подарок для друга', icon: Gift, color: '#e67b35', href: '/settings/gift', testId: 'settings-gift' },
   ];
-  const visibleSettingsRows = settingsRows.filter(item => matches(`${item.label} ${item.description} ${item.value || ''}`));
-  const visibleMoneyRows = moneyRows.filter(item => matches(`${item.label} ${item.description} ${item.value || ''}`));
-
   useEffect(() => {
     if (!avatarPreview) return;
     return () => URL.revokeObjectURL(avatarPreview);
@@ -3962,27 +3963,22 @@ function SettingsPage() {
       <span>{formatPhone(user?.phone)} · ID {profile?.publicId || '—'}</span>
       {avatarError && <p className="form-error" role="alert">{avatarError}</p>}
     </section>
-    <label className="mono-settings-search">
-      <input aria-label="Поиск по настройкам" placeholder="Поиск настроек" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} autoComplete="off"/>
-      {searchTerm && <button type="button" aria-label="Очистить поиск" onClick={() => setSearchTerm('')}><X size={16}/></button>}
-    </label>
-    {visibleSettingsRows.length > 0 && <section className="mono-settings-group" aria-label="Настройки приложения">
+    <section className="mono-settings-group" aria-label="Настройки приложения">
       <Link className="mono-settings-brand-row" href="/settings/monogram">
         <span className="mono-settings-icon"><MessageCircle size={19}/></span>
         <span><b>Настройки MonoGram</b><small>Основные параметры приложения</small></span>
         <ArrowRight size={17}/>
       </Link>
-      <div className="mono-settings-list">{visibleSettingsRows.map(item => renderRow(item))}</div>
-    </section>}
-    {visibleMoneyRows.length > 0 && <section className="mono-settings-money" aria-label="Деньги и сервисы">
-      {matches('Деньги баланс звёзды покупки') && <Link className="mono-settings-brand-row mono-settings-money-heading" href="/stars">
+      <div className="mono-settings-list">{settingsRows.map(item => renderRow(item))}</div>
+    </section>
+    <section className="mono-settings-money" aria-label="Деньги и сервисы">
+      <Link className="mono-settings-brand-row mono-settings-money-heading" href="/stars">
         <span className="mono-settings-icon"><Wallet size={19}/></span>
         <span><b>Деньги</b></span>
         <ArrowRight size={17}/>
-      </Link>}
-      <div className="mono-settings-list">{visibleMoneyRows.map(item => renderRow(item, false))}</div>
-    </section>}
-    {!visibleSettingsRows.length && !visibleMoneyRows.length && <p className="mono-settings-empty">Ничего не найдено</p>}
+      </Link>
+      <div className="mono-settings-list">{moneyRows.map(item => renderRow(item, false))}</div>
+    </section>
     {error && <p className="mono-contact-error" role="alert">{error}</p>}
   </div>;
 }
