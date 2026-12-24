@@ -522,6 +522,19 @@
   box-shadow: none;
 }
 
+.gift-message-card-shell {
+  position: relative;
+  max-width: min(92%, 390px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.gift-message-card-shell > time {
+  display: none;
+}
+
 .message-bubble--gift::before,
 .message-bubble--gift::after {
   content: none !important;
