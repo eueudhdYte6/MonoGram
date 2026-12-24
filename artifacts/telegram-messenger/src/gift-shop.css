@@ -588,11 +588,11 @@
 
 .gift-view-purchase {
   width: 100%;
-  display: flex;
-  align-items: center;
+  display: grid;
+  justify-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 3px;
+  padding: 9px 14px;
   border: 1px solid rgba(255, 255, 255, .16);
   border-radius: 18px;
   background: rgba(255, 255, 255, .10);
@@ -601,6 +601,19 @@
   font-weight: 600;
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
+}
+
+.gift-view-purchase > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.gift-view-purchase b {
+  color: #fff;
+  font-size: 16px;
 }
 
 .gift-view-purchase time {
