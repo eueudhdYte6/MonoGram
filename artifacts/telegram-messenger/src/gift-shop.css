@@ -466,11 +466,23 @@
   padding: 12px;
   border: 1px solid var(--glass-border);
   border-radius: 22px;
-  background: var(--glass-card);
-  box-shadow: var(--glass-edge), var(--glass-shadow);
+  background: rgba(103, 98, 88, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 28px rgba(0, 0, 0, .16);
   color: var(--text);
   text-align: center;
   cursor: pointer;
+}
+
+.gift-message-card__title {
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.gift-message-card__description {
+  color: rgba(255, 255, 255, .78) !important;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .gift-message-card > .gift-asset {
@@ -489,9 +501,9 @@
   display: grid;
   place-items: center;
   padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, .28);
+  border: 1px solid rgba(255, 255, 255, .22);
   border-radius: 18px;
-  background: rgba(255, 255, 255, .10);
+  background: rgba(255, 255, 255, .08);
   color: #fff;
   font-size: 15px;
   font-weight: 600;
@@ -506,6 +518,12 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.message-bubble--gift::before,
+.message-bubble--gift::after {
+  content: none !important;
+  display: none !important;
 }
 
 .message-row--gift {
