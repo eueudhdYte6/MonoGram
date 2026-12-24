@@ -213,6 +213,13 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  opacity: 0;
+  background: transparent;
+  transition: opacity .12s ease;
+}
+
+.gift-asset.is-ready {
+  opacity: 1;
 }
 
 .gift-shop__asset {
