@@ -203,7 +203,7 @@ router.post('/admin/gifts/upload', async (req, res, next) => {
       try {
         output = await sharp(buffer, { animated: mime === 'image/gif' })
           .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
-          .webp({ quality: 82 })
+          .webp({ quality: 82, loop: mime === 'image/gif' ? 2 : 0 })
           .toBuffer();
       } catch {
         throw apiError('Не удалось обработать изображение.');

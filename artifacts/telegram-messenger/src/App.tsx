@@ -2690,15 +2690,13 @@ function loadLottieData(url: string) {
 
 const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
   const animationRef = useRef<ReturnType<typeof lottie.loadAnimation> | null>(null);
   const [visibleAssetUrl, setVisibleAssetUrl] = useState<string | null>(null);
   const [readySrc, setReadySrc] = useState<string | null>(null);
   const ready = readySrc === gift.assetUrl;
   const isVisible = visibleAssetUrl === gift.assetUrl;
   useEffect(() => {
-    const element = gift.assetType === 'lottie' ? containerRef.current : imageRef.current;
-    if (gift.assetType === 'image' || !element) return;
+    if (gift.assetType !== 'lottie' || !containerRef.current) return;
     if (typeof IntersectionObserver === 'undefined') {
       setVisibleAssetUrl(gift.assetUrl);
       return;
@@ -2707,7 +2705,7 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     const observer = new IntersectionObserver(([entry]) => {
       setVisibleAssetUrl(entry?.isIntersecting ? gift.assetUrl : null);
     }, { rootMargin: '120px' });
-    observer.observe(element);
+    observer.observe(containerRef.current);
     return () => observer.disconnect();
   }, [gift.assetUrl, gift.assetType]);
   useEffect(() => {
@@ -2719,10 +2717,11 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
         animationRef.current = lottie.loadAnimation({
           container: containerRef.current,
           renderer: 'svg',
-          loop: true,
+          loop: 2,
           autoplay: false,
           animationData: data,
         });
+        animationRef.current.setSubframe(false);
         setReadySrc(gift.assetUrl);
       })
       .catch(() => undefined);
@@ -2760,9 +2759,8 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     />;
   }
   return <img
-    ref={gift.assetType === 'animated' ? imageRef : undefined}
     className={`gift-asset ${ready ? 'is-ready' : ''} ${className}`}
-    src={gift.assetType === 'animated' && !isVisible ? undefined : gift.assetUrl}
+    src={gift.assetUrl}
     alt={gift.title}
     loading="lazy"
     decoding="async"
