@@ -477,7 +477,7 @@
 
 .gift-message-card__title {
   color: #fff;
-  font-size: 17px;
+  font-size: 15px;
   line-height: 1.2;
 }
 
@@ -499,15 +499,15 @@
 
 .gift-message-card__view {
   width: 100%;
-  min-height: 48px;
+  min-height: 38px;
   display: grid;
   place-items: center;
-  padding: 0 14px;
+  padding: 0 12px;
   border: 1px solid rgba(255, 255, 255, .22);
-  border-radius: 18px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, .08);
   color: #fff;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
@@ -584,6 +584,29 @@
 .gift-view-sheet > .gift-asset {
   width: 180px;
   height: 180px;
+}
+
+.gift-view-purchase {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .10);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+.gift-view-purchase time {
+  color: rgba(255, 255, 255, .72);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .gift-view-sheet h2 {

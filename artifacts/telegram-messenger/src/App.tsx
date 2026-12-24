@@ -1663,6 +1663,10 @@ function ChatWorkspace() {
     }}>
       <section className="gift-view-sheet" role="dialog" aria-modal="true" aria-label="Сохранённый подарок">
         <GiftAsset gift={giftView}/>
+        <div className="gift-view-purchase">
+          Вы купили подарок стоимостью {giftView.price} звёзд
+          <time>{clock(giftView.acquiredAt)}</time>
+        </div>
         <h2>Сохранённый подарок</h2>
         <span>{formatDistanceToNow(new Date(giftView.acquiredAt), { addSuffix: true, locale: ru })} · {giftView.price} звёзд</span>
         <p>Подарок виден в профиле. <button type="button" onClick={() => {
