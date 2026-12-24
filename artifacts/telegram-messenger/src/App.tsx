@@ -422,7 +422,7 @@ const MessageRow = memo(function MessageRow({
     }}
     onContextMenu={event => { event.preventDefault(); onOpenMenu(message.id, event.clientX, event.clientY); }}
   >
-    <div className={message.gift ? 'message-bubble message-bubble--gift' : 'message-bubble'}>
+    <div className={message.gift ? 'gift-message-card-shell' : 'message-bubble'}>
       {message.forwardedFrom && <span className="message-forwarded-label">Переслано от {message.forwardedFrom}</span>}
       {message.replyTo && <button
         type="button"
