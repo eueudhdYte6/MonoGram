@@ -398,8 +398,6 @@ const MessageRow = memo(function MessageRow({
   onReact,
   onOpenViewer,
   onImageLoaded,
-  isSavedMessages,
-  onToggleGiftVisibility,
   onOpenGift,
 }: {
   message: DirectMessage;
@@ -411,13 +409,11 @@ const MessageRow = memo(function MessageRow({
   onReact: (message: DirectMessage, emoji: string) => void;
   onOpenViewer: (sources: string[], initialIndex: number) => void;
   onImageLoaded: () => void;
-  isSavedMessages: boolean;
-  onToggleGiftVisibility: (inventoryId: string, visible: boolean) => void;
   onOpenGift: (gift: NonNullable<DirectMessage['gift']>) => void;
 }) {
   const images = messageImageUrls(message);
   return <div
-    className={`message-row ${mine ? 'mine' : ''} ${message.id.startsWith('temp-') ? 'message-row--entering' : ''} ${leaving ? 'message-row--leaving' : ''}`}
+    className={`message-row ${mine ? 'mine' : ''} ${message.gift ? 'message-row--gift' : ''} ${message.id.startsWith('temp-') ? 'message-row--entering' : ''} ${leaving ? 'message-row--leaving' : ''}`}
     aria-busy={message.id.startsWith('temp-') || undefined}
     id={`message-${message.id}`}
     data-testid={`message-${message.id}`}
@@ -453,8 +449,6 @@ const MessageRow = memo(function MessageRow({
         }}
       >
         <GiftAsset gift={message.gift}/>
-        <b>{message.gift.title}</b>
-        <span>{formatDistanceToNow(new Date(message.gift.acquiredAt), { addSuffix: true, locale: ru })} · {message.gift.price} звёзд</span>
         <button
           type="button"
           className="gift-message-card__view"
@@ -465,18 +459,6 @@ const MessageRow = memo(function MessageRow({
         >
           Посмотреть
         </button>
-        {mine && isSavedMessages && message.gift.inventoryId && <div className="gift-message-card__visibility">
-          Подарок {message.gift.visibleInProfile ? 'виден в Вашем профиле.' : 'скрыт из Вашего профиля.'}
-          <button
-            type="button"
-            onClick={event => {
-              event.stopPropagation();
-              onToggleGiftVisibility(message.gift!.inventoryId, !message.gift!.visibleInProfile);
-            }}
-          >
-            {message.gift.visibleInProfile ? 'Скрыть' : 'Показать'}
-          </button>
-        </div>}
       </div>}
       {message.content && <p>{message.content}</p>}
       <time>{clock(message.createdAt)} {mine && <Check size={12}/>}</time>
@@ -1596,8 +1578,6 @@ function ChatWorkspace() {
             onReact={handleReactToMessage}
             onOpenViewer={handleOpenViewer}
             onImageLoaded={handleMessageImageLoaded}
-            isSavedMessages={Boolean(current.isSavedMessages)}
-            onToggleGiftVisibility={(inventoryId, visible) => toggleGiftVisibility.mutate({ inventoryId, visible })}
             onOpenGift={gift => setGiftView(gift)}
           />)}</div>}
         </div>
@@ -1702,7 +1682,7 @@ function ChatWorkspace() {
         <GiftAsset gift={giftView}/>
         <h2>Сохранённый подарок</h2>
         <span>{formatDistanceToNow(new Date(giftView.acquiredAt), { addSuffix: true, locale: ru })} · {giftView.price} звёзд</span>
-        <p>Подарок {giftView.visibleInProfile ? 'виден в Вашем профиле.' : 'скрыт из Вашего профиля.'} <button type="button" onClick={() => {
+        <p>Подарок виден в профиле. <button type="button" onClick={() => {
           toggleGiftVisibility.mutate({ inventoryId: giftView.inventoryId, visible: !giftView.visibleInProfile });
           setGiftView(current => current ? { ...current, visibleInProfile: !current.visibleInProfile } : null);
         }}>{giftView.visibleInProfile ? 'Скрыть' : 'Показать'}</button></p>
