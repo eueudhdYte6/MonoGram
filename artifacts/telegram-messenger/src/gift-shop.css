@@ -485,19 +485,19 @@
 
 .gift-message-card__view {
   width: 100%;
-  min-height: 42px;
+  min-height: 48px;
   display: grid;
   place-items: center;
   padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, .24);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .10);
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   backdrop-filter: blur(18px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
 }
 
 .message-bubble--gift {
