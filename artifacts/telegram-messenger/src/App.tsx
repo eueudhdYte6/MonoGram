@@ -1566,7 +1566,7 @@ function ChatWorkspace() {
             onReact={handleReactToMessage}
             onOpenViewer={handleOpenViewer}
             onImageLoaded={handleMessageImageLoaded}
-            onOpenGift={gift => setGiftView(gift)}
+            onOpenGift={setGiftView}
           />)}</div>}
         </div>
          <form className={`composer ${pendingImages.length ? 'composer--with-image' : ''} ${replyTarget ? 'composer--with-reply' : ''}`} onSubmit={send}>
@@ -2673,14 +2673,31 @@ function StarsPage() {
   </div>;
 }
 
-function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
+const lottieDataCache = new Map<string, Promise<unknown>>();
+
+function loadLottieData(url: string) {
+  const cached = lottieDataCache.get(url);
+  if (cached) return cached;
+  const pending = fetch(url)
+    .then(response => response.ok ? response.json() : Promise.reject())
+    .catch(error => {
+      lottieDataCache.delete(url);
+      throw error;
+    });
+  lottieDataCache.set(url, pending);
+  return pending;
+}
+
+const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [readySrc, setReadySrc] = useState<string | null>(null);
+  const ready = readySrc === gift.assetUrl;
   useEffect(() => {
     if (gift.assetType !== 'lottie' || !containerRef.current) return;
     let animation: ReturnType<typeof lottie.loadAnimation> | null = null;
     let active = true;
-    void fetch(gift.assetUrl)
-      .then(response => response.ok ? response.json() : Promise.reject())
+    setReadySrc(null);
+    void loadLottieData(gift.assetUrl)
       .then(data => {
         if (!active || !containerRef.current) return;
         animation = lottie.loadAnimation({
@@ -2690,6 +2707,7 @@ function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: strin
           autoplay: true,
           animationData: data,
         });
+        setReadySrc(gift.assetUrl);
       })
       .catch(() => undefined);
     return () => {
@@ -2698,10 +2716,26 @@ function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: strin
     };
   }, [gift.assetUrl, gift.assetType]);
   if (gift.assetType === 'lottie') {
-    return <div ref={containerRef} className={`gift-asset gift-asset--lottie ${className}`} aria-label={gift.title}/>;
+    return <div
+      ref={containerRef}
+      className={`gift-asset gift-asset--lottie ${ready ? 'is-ready' : ''} ${className}`}
+      aria-label={gift.title}
+    />;
   }
-  return <img className={`gift-asset ${className}`} src={gift.assetUrl} alt={gift.title} loading="lazy" decoding="async"/>;
-}
+  return <img
+    className={`gift-asset ${ready ? 'is-ready' : ''} ${className}`}
+    src={gift.assetUrl}
+    alt={gift.title}
+    loading="lazy"
+    decoding="async"
+    onLoad={() => setReadySrc(gift.assetUrl)}
+  />;
+}, (previous, next) => (
+  previous.gift.assetUrl === next.gift.assetUrl
+  && previous.gift.assetType === next.gift.assetType
+  && previous.gift.title === next.gift.title
+  && previous.className === next.className
+));
 
 function GiftShopPage() {
   const { user } = useAuth();
