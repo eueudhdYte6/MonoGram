@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "MonoGram"
+title = "Hinge"
 description = "Русскоязычный мессенджер с входом по номеру телефона и демо-коду, личными чатами, каналами и статусом присутствия."
 version = "1.0.0"
 id = "artifacts/telegram-messenger"

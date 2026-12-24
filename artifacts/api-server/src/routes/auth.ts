@@ -46,7 +46,7 @@ router.post('/auth/demo/verify-code', async (req, res, next) => {
         p_phone: phone,
       });
       if (error) throw error;
-      if (typeof data !== 'string') throw new Error('Не удалось создать профиль MonoGram.');
+      if (typeof data !== 'string') throw new Error('Не удалось создать профиль Hinge.');
       userId = data;
     }
     const user = { id: userId, phone, isAdmin: admin };
@@ -69,7 +69,7 @@ router.post('/auth/demo/register', async (req, res, next) => {
       p_phone: phone,
     });
     if (error) throw error;
-    if (typeof data !== 'string') throw new Error('Не удалось создать профиль MonoGram.');
+    if (typeof data !== 'string') throw new Error('Не удалось создать профиль Hinge.');
     const user = { id: data, phone, isAdmin: false };
     res.status(201).json({ user, sessionToken: createDemoSession(user) });
   } catch (error) {
