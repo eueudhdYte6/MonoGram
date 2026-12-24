@@ -2690,31 +2690,68 @@ function loadLottieData(url: string) {
 
 const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const animationRef = useRef<ReturnType<typeof lottie.loadAnimation> | null>(null);
+  const [visibleAssetUrl, setVisibleAssetUrl] = useState<string | null>(null);
   const [readySrc, setReadySrc] = useState<string | null>(null);
   const ready = readySrc === gift.assetUrl;
+  const isVisible = visibleAssetUrl === gift.assetUrl;
   useEffect(() => {
-    if (gift.assetType !== 'lottie' || !containerRef.current) return;
-    let animation: ReturnType<typeof lottie.loadAnimation> | null = null;
+    const element = gift.assetType === 'lottie' ? containerRef.current : imageRef.current;
+    if (gift.assetType === 'image' || !element) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleAssetUrl(gift.assetUrl);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisibleAssetUrl(entry?.isIntersecting ? gift.assetUrl : null);
+    }, { rootMargin: '120px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [gift.assetUrl, gift.assetType]);
+  useEffect(() => {
+    if (gift.assetType !== 'lottie' || !isVisible || !containerRef.current || animationRef.current) return;
     let active = true;
-    setReadySrc(null);
     void loadLottieData(gift.assetUrl)
       .then(data => {
         if (!active || !containerRef.current) return;
-        animation = lottie.loadAnimation({
+        animationRef.current = lottie.loadAnimation({
           container: containerRef.current,
           renderer: 'svg',
           loop: true,
-          autoplay: true,
+          autoplay: false,
           animationData: data,
         });
         setReadySrc(gift.assetUrl);
       })
       .catch(() => undefined);
-    return () => {
-      active = false;
-      animation?.destroy();
-    };
+    return () => { active = false; };
+  }, [gift.assetUrl, gift.assetType, isVisible]);
+  useEffect(() => () => {
+    animationRef.current?.destroy();
+    animationRef.current = null;
   }, [gift.assetUrl, gift.assetType]);
+  useEffect(() => {
+    const animation = animationRef.current;
+    if (!animation) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePlayback = () => {
+      if (!isVisible || document.hidden || reducedMotion.matches) {
+        animation.pause();
+        if (reducedMotion.matches) animation.goToAndStop(0, true);
+      } else {
+        animation.play();
+      }
+    };
+    updatePlayback();
+    document.addEventListener('visibilitychange', updatePlayback);
+    reducedMotion.addEventListener('change', updatePlayback);
+    return () => {
+      document.removeEventListener('visibilitychange', updatePlayback);
+      reducedMotion.removeEventListener('change', updatePlayback);
+    };
+  }, [isVisible, ready]);
   if (gift.assetType === 'lottie') {
     return <div
       ref={containerRef}
@@ -2723,8 +2760,9 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     />;
   }
   return <img
+    ref={gift.assetType === 'animated' ? imageRef : undefined}
     className={`gift-asset ${ready ? 'is-ready' : ''} ${className}`}
-    src={gift.assetUrl}
+    src={gift.assetType === 'animated' && !isVisible ? undefined : gift.assetUrl}
     alt={gift.title}
     loading="lazy"
     decoding="async"
