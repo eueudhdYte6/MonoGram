@@ -358,7 +358,7 @@
 
 .gift-send-target {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin: 12px 0;
 }
@@ -374,6 +374,10 @@
   border-radius: 24px;
   background: var(--glass);
   color: var(--text);
+}
+
+.gift-send-target > button {
+  width: 100%;
 }
 
 .gift-send-target > button.is-active {
@@ -464,7 +468,9 @@
   border-radius: 22px;
   background: var(--glass-card);
   box-shadow: var(--glass-edge), var(--glass-shadow);
+  color: var(--text);
   text-align: center;
+  cursor: pointer;
 }
 
 .gift-message-card > .gift-asset {
@@ -495,6 +501,10 @@
 }
 
 .message-row--gift {
+  justify-content: center;
+}
+
+.message-row.mine.message-row--gift {
   justify-content: center;
 }
 
