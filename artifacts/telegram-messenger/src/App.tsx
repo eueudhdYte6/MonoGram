@@ -424,7 +424,7 @@ const MessageRow = memo(function MessageRow({
     }}
     onContextMenu={event => { event.preventDefault(); onOpenMenu(message.id, event.clientX, event.clientY); }}
   >
-    <div className="message-bubble">
+    <div className={message.gift ? 'message-bubble message-bubble--gift' : 'message-bubble'}>
       {message.forwardedFrom && <span className="message-forwarded-label">Переслано от {message.forwardedFrom}</span>}
       {message.replyTo && <button
         type="button"
@@ -444,13 +444,16 @@ const MessageRow = memo(function MessageRow({
       {message.gift && <div className="gift-message-card">
         <GiftAsset gift={message.gift}/>
         <b>{message.gift.title}</b>
-        <span>{dateLabel(message.gift.acquiredAt)} · {message.gift.price} звёзд</span>
-        {mine && isSavedMessages && message.gift.inventoryId && <button
-          type="button"
-          onClick={() => onToggleGiftVisibility(message.gift!.inventoryId, !message.gift!.visibleInProfile)}
-        >
-          {message.gift.visibleInProfile ? 'Скрыть' : 'В профиле'}
-        </button>}
+        <span>{formatDistanceToNow(new Date(message.gift.acquiredAt), { addSuffix: true, locale: ru })} · {message.gift.price} звёзд</span>
+        {mine && isSavedMessages && message.gift.inventoryId && <div className="gift-message-card__visibility">
+          Подарок {message.gift.visibleInProfile ? 'виден в Вашем профиле.' : 'скрыт из Вашего профиля.'}
+          <button
+            type="button"
+            onClick={() => onToggleGiftVisibility(message.gift!.inventoryId, !message.gift!.visibleInProfile)}
+          >
+            {message.gift.visibleInProfile ? 'Скрыть' : 'Показать'}
+          </button>
+        </div>}
       </div>}
       {message.content && <p>{message.content}</p>}
       <time>{clock(message.createdAt)} {mine && <Check size={12}/>}</time>
@@ -2703,7 +2706,6 @@ function GiftShopPage() {
   const purchaseGift = usePurchaseGift(user?.id || '');
   const [category, setCategory] = useState<'all' | 'collectible'>('all');
   const [selectedGift, setSelectedGift] = useState<GiftData | null>(null);
-  const [previewGift, setPreviewGift] = useState<GiftData | null>(null);
   const [purchaseSuccess, setPurchaseSuccess] = useState<GiftData | null>(null);
   const [purchaseError, setPurchaseError] = useState('');
   const [starBurst, setStarBurst] = useState(false);
@@ -2783,20 +2785,10 @@ function GiftShopPage() {
         <span className="gift-sheet__price"><Star size={22} fill="currentColor"/>{selectedGift.price}</span>
         {purchaseError && <p className="form-error" role="alert">{purchaseError}</p>}
         <div className="gift-sheet__actions">
-          {selectedGift.kind === 'regular' && <button type="button" className="outline-button" onClick={() => setPreviewGift(selectedGift)}>Посмотреть</button>}
           <button type="button" className="primary-button" disabled={purchaseGift.isPending} onClick={() => void buyGift(selectedGift)}>
             {purchaseGift.isPending ? 'Покупаем…' : 'Купить'}
           </button>
         </div>
-      </section>
-    </div>}
-    {previewGift && <div className="gift-preview-backdrop" role="presentation" onPointerDown={event => {
-      if (event.target === event.currentTarget) setPreviewGift(null);
-    }}>
-      <section className="gift-preview-card" role="dialog" aria-modal="true" aria-label={previewGift.title}>
-        <GiftAsset gift={previewGift} className="gift-preview-card__asset"/>
-        <h2>{previewGift.title}</h2>
-        <button type="button" className="primary-button" onClick={() => setPreviewGift(null)}>ОК</button>
       </section>
     </div>}
     {purchaseSuccess && <div className="gift-success-backdrop" role="presentation">
