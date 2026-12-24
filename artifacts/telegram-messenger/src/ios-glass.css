@@ -20,9 +20,9 @@
   --bg-edge: #eaf1f8;
 
   --text: #0d1722;
-  --text-2: rgba(52, 66, 84, .74);
-  --text-3: rgba(52, 66, 84, .45);
-  --sep: rgba(60, 70, 90, .13);
+  --text-2: #4f5d6d;
+  --text-3: #5d6b7a;
+  --sep: rgba(60, 70, 90, .3);
 
   --glass: rgba(255, 255, 255, .48);
   --glass-strong: rgba(255, 255, 255, .95);
@@ -53,9 +53,9 @@
     --bg-c: #17212b;
     --bg-edge: #17212b;
     --text: #f2f6fa;
-    --text-2: rgba(196, 210, 226, .72);
-    --text-3: rgba(196, 210, 226, .42);
-    --sep: rgba(255, 255, 255, .09);
+    --text-2: #c7d2df;
+    --text-3: #aebdce;
+    --sep: rgba(255, 255, 255, .18);
     --glass: rgba(52, 66, 84, .38);
     --glass-strong: rgba(32, 44, 61, .96);
     --glass-border: rgba(255, 255, 255, .30);
@@ -80,9 +80,9 @@
   --bg-c: #17212b;
   --bg-edge: #17212b;
   --text: #f2f6fa;
-  --text-2: rgba(196, 210, 226, .72);
-  --text-3: rgba(196, 210, 226, .42);
-  --sep: rgba(255, 255, 255, .09);
+  --text-2: #c7d2df;
+  --text-3: #aebdce;
+  --sep: rgba(255, 255, 255, .18);
   --glass: rgba(52, 66, 84, .38);
   --glass-strong: rgba(32, 44, 61, .96);
   --glass-border: rgba(255, 255, 255, .30);
@@ -768,13 +768,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: #fff !important;
   background-color: #fff !important;
   color: #25313d;
-  box-shadow: none;
+  border-color: rgba(60, 70, 90, .2);
+  box-shadow: 0 1px 3px rgba(30, 48, 80, .08);
 }
 .tg-profile-actions:not(.tg-profile-actions--expanded) button {
   background: #fff !important;
   background-color: #fff !important;
   color: #25313d;
-  box-shadow: none;
+  border-color: rgba(60, 70, 90, .2);
+  box-shadow: 0 1px 3px rgba(30, 48, 80, .08);
 }
 .tg-profile-actions:not(.tg-profile-actions--expanded) button {
   -webkit-backdrop-filter: none;
