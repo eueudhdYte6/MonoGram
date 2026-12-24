@@ -2866,7 +2866,6 @@ function GiftShopPage() {
       </header>
 
       <div className="gift-shop__balance" aria-label="Баланс звёзд">
-        <span>Баланс</span>
         <strong><Star size={24} fill="currentColor"/>{walletQuery.data?.balance.toLocaleString('ru-RU') ?? (walletQuery.isLoading ? '…' : '—')}</strong>
         {walletQuery.isError && <button type="button" onClick={() => void walletQuery.refetch()} data-testid="button-gift-wallet-retry">Повторить</button>}
       </div>

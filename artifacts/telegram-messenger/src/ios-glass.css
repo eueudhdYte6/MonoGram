@@ -3582,9 +3582,26 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   display: none;
 }
 
-.mono-settings-group,
-.mono-settings-money {
-  contain: layout;
+:root .mono-settings-page :is(.mono-settings-brand-row, .mono-settings-list) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.mono-settings-page :is(.mono-settings-brand-row, .mono-settings-row--detailed) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mono-settings-page :is(.mono-settings-brand-row, .mono-settings-row--detailed):focus-visible {
+  outline: 2px solid var(--glass-border);
+  outline-offset: -3px;
+}
+
+.mono-settings-page :is(.mono-settings-brand-row, .mono-settings-row--detailed):active {
+  transform: none;
+}
+
+.mono-tab[href="/settings"]:active {
+  transform: none;
 }
 
 :root:not([data-theme="light"]) .mono-chat-preview,
