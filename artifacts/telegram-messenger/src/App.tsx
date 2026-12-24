@@ -445,6 +445,8 @@ const MessageRow = memo(function MessageRow({
         onClick={() => onOpenGift(message.gift!)}
       >
         <GiftAsset gift={message.gift}/>
+        <b className="gift-message-card__title">Сохранённый подарок</b>
+        <span className="gift-message-card__description">Подарок можно добавить в профиль.</span>
         <span className="gift-message-card__view">Посмотреть</span>
       </button>}
       {message.content && <p>{message.content}</p>}
