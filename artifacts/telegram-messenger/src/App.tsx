@@ -1399,20 +1399,7 @@ function ChatWorkspace() {
           <h1>Чаты</h1>
           <div className="chat-header-actions" ref={chatMenuRef}>
             <button
-              className="chat-menu-button glass glass-circle"
-              type="button"
-              onClick={() => {
-                setSearchHidden(false);
-                requestAnimationFrame(() => document.querySelector<HTMLInputElement>('[data-testid="input-chat-search"]')?.focus());
-              }}
-              aria-label="Поиск чатов"
-              title="Поиск чатов"
-              data-testid="button-chat-search"
-            >
-              <Search size={21}/>
-            </button>
-            <button
-              className="chat-menu-button glass glass-circle"
+              className="chat-menu-button menu-icon-button glass glass-circle"
               type="button"
               onClick={() => setShowChatMenu(value => !value)}
               title="Меню чатов"
@@ -2250,7 +2237,7 @@ function ProfilePage() {
           : <span className="mono-screen-header-spacer" aria-hidden="true"/>}
         <h2>Профиль</h2>
         <div className="mono-screen-header-actions" ref={profileMenuRef}>
-          <button className="glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(value => !value)} data-testid="button-profile-menu">
+          <button className="menu-icon-button glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen(value => !value)} data-testid="button-profile-menu">
             <MoreVertical size={21}/>
           </button>
           {profileMenuOpen && <div className="mono-screen-menu" role="menu">
@@ -2691,6 +2678,7 @@ function loadLottieData(url: string) {
 const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<ReturnType<typeof lottie.loadAnimation> | null>(null);
+  const animationCompletedRef = useRef(false);
   const [visibleAssetUrl, setVisibleAssetUrl] = useState<string | null>(null);
   const [readySrc, setReadySrc] = useState<string | null>(null);
   const ready = readySrc === gift.assetUrl;
@@ -2721,6 +2709,7 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
           autoplay: false,
           animationData: data,
         });
+        animationCompletedRef.current = false;
         animationRef.current.setSubframe(false);
         setReadySrc(gift.assetUrl);
       })
@@ -2734,12 +2723,22 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
   useEffect(() => {
     const animation = animationRef.current;
     if (!animation) return;
+    const handleComplete = () => {
+      animationCompletedRef.current = true;
+      animation.pause();
+    };
+    animation.addEventListener('complete', handleComplete);
+    return () => animation.removeEventListener('complete', handleComplete);
+  }, [gift.assetUrl, gift.assetType, ready]);
+  useEffect(() => {
+    const animation = animationRef.current;
+    if (!animation) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePlayback = () => {
       if (!isVisible || document.hidden || reducedMotion.matches) {
         animation.pause();
         if (reducedMotion.matches) animation.goToAndStop(0, true);
-      } else {
+      } else if (!animationCompletedRef.current) {
         animation.play();
       }
     };
@@ -3509,7 +3508,6 @@ function SettingsPage() {
   const { preferences, updatePreference } = useUserPreferences(user?.id || '');
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const settingsMenuRef = useDismissOnOutside<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
@@ -3937,8 +3935,7 @@ function SettingsPage() {
       <span className="mono-screen-header-spacer" aria-hidden="true"/>
       <h1>Настройки</h1>
       <div className="mono-screen-header-actions" ref={settingsMenuRef}>
-        <button className="glass glass-circle" type="button" aria-label="Поиск настроек" title="Поиск настроек" aria-expanded={searchOpen} onClick={() => { setSearchOpen(value => !value); setMenuOpen(false); if (searchOpen) setSearchTerm(''); }} data-testid="button-settings-search"><Search size={21}/></button>
-        <button className="glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={menuOpen} onClick={() => { setMenuOpen(value => !value); setSearchOpen(false); }} data-testid="button-settings-menu"><MoreVertical size={21}/></button>
+        <button className="menu-icon-button glass glass-circle" type="button" aria-label="Дополнительные действия" title="Дополнительные действия" aria-expanded={menuOpen} onClick={() => setMenuOpen(value => !value)} data-testid="button-settings-menu"><MoreVertical size={21}/></button>
         {menuOpen && <div className="mono-screen-menu" role="menu">
           <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setPath('/profile'); }}>Профиль</button>
           <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); void logout(); }}>Выйти из аккаунта</button>
@@ -3965,11 +3962,10 @@ function SettingsPage() {
       <span>{formatPhone(user?.phone)} · ID {profile?.publicId || '—'}</span>
       {avatarError && <p className="form-error" role="alert">{avatarError}</p>}
     </section>
-    {searchOpen && <label className="mono-settings-search">
-      <Search size={17} aria-hidden="true"/>
+    <label className="mono-settings-search">
       <input aria-label="Поиск по настройкам" placeholder="Поиск настроек" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} autoComplete="off"/>
       {searchTerm && <button type="button" aria-label="Очистить поиск" onClick={() => setSearchTerm('')}><X size={16}/></button>}
-    </label>}
+    </label>
     {visibleSettingsRows.length > 0 && <section className="mono-settings-group" aria-label="Настройки приложения">
       <Link className="mono-settings-brand-row" href="/settings/monogram">
         <span className="mono-settings-icon"><MessageCircle size={19}/></span>

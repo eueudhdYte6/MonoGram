@@ -215,6 +215,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   box-shadow: var(--glass-edge), 0 4px 14px rgba(30, 48, 80, .1);
   transition: transform .15s, background .2s;
 }
+.chat-menu-button.menu-icon-button,
+.mono-screen-header-actions > .menu-icon-button { color: var(--text-2); }
 .chat-menu-button:active, .mono-screen-header-actions > button:active,
 .tg-account-back:active, .tg-account-save:active, .mobile-back:active, .quiet-icon:active { transform: scale(.9); }
 .tg-account-save { background: color-mix(in srgb, var(--blue) 78%, transparent); color: #fff; border-color: transparent; }

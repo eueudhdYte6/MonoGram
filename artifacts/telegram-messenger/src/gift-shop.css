@@ -482,6 +482,16 @@
   cursor: pointer;
 }
 
+:root[data-theme="light"] .gift-message-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .gift-message-card {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  }
+}
+
 .gift-message-card__title {
   color: var(--text);
   font-size: 15px;
