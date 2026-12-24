@@ -222,8 +222,7 @@
   margin: auto;
 }
 
-.gift-sheet-backdrop,
-.gift-success-backdrop {
+.gift-sheet-backdrop {
   position: fixed;
   z-index: 210;
   inset: 0;
@@ -235,8 +234,7 @@
   backdrop-filter: blur(16px);
 }
 
-.gift-sheet,
-.gift-success-card {
+.gift-sheet {
   width: min(100%, 560px);
   justify-self: center;
   display: grid;
@@ -249,14 +247,12 @@
   animation: gift-sheet-in .24s cubic-bezier(.2,.8,.25,1);
 }
 
-.gift-sheet__asset,
-.gift-success-card__asset {
+.gift-sheet__asset {
   width: 180px;
   height: 180px;
 }
 
-.gift-sheet h2,
-.gift-success-card h2 {
+.gift-sheet h2 {
   margin: 0;
   font-size: 23px;
 }
@@ -279,19 +275,6 @@
 
 .gift-sheet__actions > :only-child {
   grid-column: 1 / -1;
-}
-
-.gift-success-backdrop {
-  align-items: center;
-}
-
-.gift-success-card {
-  background: var(--glass-strong);
-}
-
-.gift-success-card p {
-  margin: 0;
-  color: var(--text-2);
 }
 
 .gift-star-burst {
@@ -493,6 +476,15 @@
   font-size: 12px;
 }
 
+.gift-message-card__view {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .gift-message-card__visibility {
   display: flex;
   flex-wrap: wrap;
@@ -517,6 +509,64 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.gift-view-backdrop {
+  position: fixed;
+  z-index: 220;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  padding: 16px;
+  background: rgba(10, 16, 24, .42);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.gift-view-sheet {
+  width: min(100%, 560px);
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  color: var(--text);
+  text-align: center;
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  animation: gift-sheet-in .24s cubic-bezier(.2,.8,.25,1);
+}
+
+.gift-view-sheet > .gift-asset {
+  width: 180px;
+  height: 180px;
+}
+
+.gift-view-sheet h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.gift-view-sheet > span {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.gift-view-sheet p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.gift-view-sheet p button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
 }
 
 .message-row.mine .message-bubble--gift {
