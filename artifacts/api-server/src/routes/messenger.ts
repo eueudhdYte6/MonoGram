@@ -16,6 +16,17 @@ type ProfileRow = {
   last_seen: string | null;
 };
 
+type GiftRow = {
+  id: string;
+  title: string;
+  price: number;
+  kind: 'regular' | 'collectible';
+  asset_url: string;
+  asset_type: 'image' | 'animated' | 'lottie';
+  created_at: string;
+  updated_at: string;
+};
+
 type CollectibleUsername = {
   id: string;
   username: string;
@@ -47,6 +58,7 @@ type PrivacyPreferences = {
 
 const router: IRouter = Router();
 const profileFields = 'id, public_id, username, display_name, bio, avatar_url, last_seen';
+const giftFields = 'id, title, price, kind, asset_url, asset_type, created_at, updated_at';
 const privacyFields = 'phone_number, last_seen, profile_photos, message_forwarding, calls, voice_messages, messages, birthday, gifts, about';
 const privacyDefaults: PrivacyPreferences = {
   phoneNumber: 'nobody',
@@ -75,6 +87,7 @@ const privacyColumnByKey: Record<keyof PrivacyPreferences, string> = {
 const privacyVisibilityValues = new Set<PrivacyVisibility>(['everyone', 'nobody']);
 const imageMessagePrefix = 'MONOGRAM_IMAGE_V1:';
 const imageGalleryMessagePrefix = 'MONOGRAM_IMAGES_V2:';
+const giftMessagePrefix = 'MONOGRAM_GIFT_V1:';
 const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const messageReactionEmoji = new Set([
   '🙂', '😄', '🤔', '👏', '🥰', '🎉', '🙌', '😎', '😁', '😊', '😍', '😘', '🤗', '🤩',
@@ -106,11 +119,25 @@ function escapeLikePattern(value: string) {
   return value.replace(/[\\%_]/g, '\\$&');
 }
 
+function toGift(row: GiftRow) {
+  return {
+    id: row.id,
+    title: row.title,
+    price: Number(row.price),
+    kind: row.kind,
+    assetUrl: row.asset_url,
+    assetType: row.asset_type,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
 function toProfile(
   row: ProfileRow,
   collectibleUsernames: CollectibleUsername[] = [],
   phone: string | null = null,
   privacy?: PrivacyPreferences,
+  gifts: ReturnType<typeof toGift>[] = [],
 ) {
   return {
     id: row.id,
@@ -123,7 +150,29 @@ function toProfile(
     lastSeenVisibility: privacy?.lastSeen ?? 'everyone',
     phone: privacy?.phoneNumber === 'nobody' ? null : phone,
     collectibleUsernames,
+    gifts,
   };
+}
+
+async function getProfileGifts(ownerId: string, visibleOnly = true) {
+  let query = supabaseAdmin
+    .from('gift_inventory')
+    .select(`id, acquired_at, visible_in_profile, gift:gifts(${giftFields})`)
+    .eq('owner_id', ownerId)
+    .order('acquired_at', { ascending: false });
+  if (visibleOnly) query = query.eq('visible_in_profile', true);
+  const { data, error } = await query;
+  checkError(error);
+  return (data ?? []).flatMap(row => {
+    const gift = row.gift as unknown as GiftRow | null;
+    if (!gift) return [];
+    return [{
+      ...toGift(gift),
+      inventoryId: row.id,
+      acquiredAt: row.acquired_at,
+      visibleInProfile: row.visible_in_profile,
+    }];
+  });
 }
 
 function toPrivacyPreferences(row?: Record<string, unknown> | null): PrivacyPreferences {
@@ -210,6 +259,22 @@ function decodeMessageContent(value: string) {
     // Keep legacy or malformed content visible as ordinary text.
   }
   return { content: value, imagePaths: [] as string[] };
+}
+
+function decodeGiftContent(value: string) {
+  if (!value.startsWith(giftMessagePrefix)) return null;
+  try {
+    const payload = JSON.parse(value.slice(giftMessagePrefix.length)) as {
+      giftId?: unknown;
+      inventoryId?: unknown;
+    };
+    if (typeof payload.giftId === 'string' && typeof payload.inventoryId === 'string') {
+      return { giftId: payload.giftId, inventoryId: payload.inventoryId };
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 function decodeForwardedFrom(value: unknown) {
@@ -343,7 +408,8 @@ router.get('/profile', handleRoute(async (req, res) => {
     .single();
   checkError(error);
   const collectibles = await getCollectibleUsernames(id);
-  res.json(toProfile(data as ProfileRow, collectibles, req.demoIdentity?.phone ?? null));
+  const gifts = await getProfileGifts(id, true);
+  res.json(toProfile(data as ProfileRow, collectibles, req.demoIdentity?.phone ?? null, undefined, gifts));
 }));
 
 router.get('/profiles/:id', handleRoute(async (req, res) => {
@@ -357,19 +423,23 @@ router.get('/profiles/:id', handleRoute(async (req, res) => {
   checkError(error);
   if (!data) throw apiError('Профиль не найден.', 404);
   const collectibles = await getCollectibleUsernames(targetId);
+  const privacyByUser = await getPrivacyByUserIds([targetId]);
+  const privacy = privacyByUser.get(targetId);
   if (targetId === currentId) {
-    res.json(toProfile(data as ProfileRow, collectibles, req.demoIdentity?.phone ?? null));
+    const gifts = await getProfileGifts(targetId, true);
+    res.json(toProfile(data as ProfileRow, collectibles, req.demoIdentity?.phone ?? null, undefined, gifts));
     return;
   }
-  const [privacyByUser, phoneByUser] = await Promise.all([
-    getPrivacyByUserIds([targetId]),
-    getPhoneByUserIds([targetId]),
-  ]);
+  const phoneByUser = await getPhoneByUserIds([targetId]);
+  const gifts = privacy?.gifts === 'nobody'
+    ? []
+    : await getProfileGifts(targetId, true);
   res.json(toProfile(
     data as ProfileRow,
     collectibles,
     phoneByUser.get(targetId) ?? null,
-    privacyByUser.get(targetId),
+    privacy,
+    gifts,
   ));
 }));
 
@@ -431,7 +501,13 @@ router.post('/profile/avatar', handleRoute(async (req, res) => {
     .select(profileFields)
     .single();
   checkError(error);
-  res.json(toProfile(data as ProfileRow, await getCollectibleUsernames(id), req.demoIdentity?.phone ?? null));
+  res.json(toProfile(
+    data as ProfileRow,
+    await getCollectibleUsernames(id),
+    req.demoIdentity?.phone ?? null,
+    undefined,
+    await getProfileGifts(id, true),
+  ));
 }));
 
 router.patch('/profile', handleRoute(async (req, res) => {
@@ -453,7 +529,13 @@ router.patch('/profile', handleRoute(async (req, res) => {
     .single();
   if (error?.code === '23505') throw apiError('Это имя пользователя уже занято.', 409);
   checkError(error);
-  res.json(toProfile(data as ProfileRow, await getCollectibleUsernames(id), req.demoIdentity?.phone ?? null));
+  res.json(toProfile(
+    data as ProfileRow,
+    await getCollectibleUsernames(id),
+    req.demoIdentity?.phone ?? null,
+    undefined,
+    await getProfileGifts(id, true),
+  ));
 }));
 
 router.get('/search', handleRoute(async (req, res) => {
@@ -704,33 +786,44 @@ router.get('/chats', handleRoute(async (req, res) => {
     return;
   }
 
-  const [membersResult, messagesResult] = await Promise.all([
+  const [membersResult, messagesResult, conversationsResult] = await Promise.all([
     supabaseAdmin.from('dm_members').select('conversation_id, user_id, last_read_at').in('conversation_id', conversationIds),
     supabaseAdmin.from('dm_messages')
       .select('id, conversation_id, author_id, content, created_at')
       .in('conversation_id', conversationIds)
       .order('created_at', { ascending: false })
       .limit(500),
+    supabaseAdmin.from('dm_conversations')
+      .select('id, is_saved_messages')
+      .in('id', conversationIds),
   ]);
   checkError(membersResult.error);
   checkError(messagesResult.error);
+  checkError(conversationsResult.error);
   const members = membersResult.data ?? [];
+  const savedConversationIds = new Set(
+    (conversationsResult.data ?? [])
+      .filter(row => row.is_saved_messages === true)
+      .map(row => row.id),
+  );
   const activeConversationIds = new Set(
     (messagesResult.data ?? []).map(row => row.conversation_id),
   );
+  savedConversationIds.forEach(conversationId => activeConversationIds.add(conversationId));
   const activeMembers = members.filter(row => activeConversationIds.has(row.conversation_id));
   const personIds = [...new Set(activeMembers.filter(row => row.user_id !== id).map(row => row.user_id))];
   const peerLastReadByConversation = new Map(
     activeMembers.filter(row => row.user_id !== id).map(row => [row.conversation_id, row.last_read_at]),
   );
-  if (!personIds.length) {
+  if (!personIds.length && !savedConversationIds.size) {
     res.json([]);
     return;
   }
+  const profileIds = [...new Set([...personIds, ...(savedConversationIds.size ? [id] : [])])];
   const { data: profileRows, error: profilesError } = await supabaseAdmin
     .from('profiles')
     .select(profileFields)
-    .in('id', personIds);
+    .in('id', profileIds);
   checkError(profilesError);
   const [privacyByUser, phoneByUser] = await Promise.all([
     getPrivacyByUserIds(personIds),
@@ -751,11 +844,16 @@ router.get('/chats', handleRoute(async (req, res) => {
     const profile = profiles.get(member.user_id);
     if (profile) personByConversation.set(member.conversation_id, profile);
   }
+  const ownProfile = profiles.get(id);
+  savedConversationIds.forEach(conversationId => {
+    if (ownProfile) personByConversation.set(conversationId, ownProfile);
+  });
   const latestByConversation = new Map<string, Record<string, unknown>>();
   for (const row of messagesResult.data ?? []) {
     if (latestByConversation.has(row.conversation_id)) continue;
     const author = row.author_id === id ? null : profiles.get(row.author_id);
     const decoded = decodeMessageContent(row.content);
+    const giftPayload = decodeGiftContent(row.content);
     const peerLastReadAt = peerLastReadByConversation.get(row.conversation_id);
     const isRead = row.author_id === id
       && typeof peerLastReadAt === 'string'
@@ -766,7 +864,7 @@ router.get('/chats', handleRoute(async (req, res) => {
       authorId: row.author_id,
       authorName: author?.displayName ?? (row.author_id === id ? 'Вы' : 'Пользователь'),
       authorUsername: author?.username ?? '',
-      content: decoded.content,
+      content: giftPayload ? 'Подарок' : decoded.content,
       imageUrl: decoded.imagePaths[0] ? imageUrlFor(row.id, 0) : null,
       imageUrls: decoded.imagePaths.map((_path, index) => imageUrlFor(row.id, index)),
       createdAt: row.created_at,
@@ -780,6 +878,7 @@ router.get('/chats', handleRoute(async (req, res) => {
       id: conversationId,
       person: personByConversation.get(conversationId),
       lastMessage: latestByConversation.get(conversationId) ?? null,
+      isSavedMessages: savedConversationIds.has(conversationId),
     }))
     .filter(item => Boolean(item.person))
     .sort((a, b) => new Date(String(b.lastMessage?.createdAt ?? 0)).getTime() - new Date(String(a.lastMessage?.createdAt ?? 0)).getTime()));
@@ -826,6 +925,21 @@ router.get('/messages', handleRoute(async (req, res) => {
     ? await supabaseAdmin.from('profiles').select(profileFields).in('id', authorIds)
     : { data: [], error: null };
   checkError(profilesError);
+  const giftPayloads = messages.map(row => decodeGiftContent(row.content));
+  const giftIds = [...new Set(giftPayloads.map(payload => payload?.giftId).filter((value): value is string => Boolean(value)))];
+  const inventoryIds = [...new Set(giftPayloads.map(payload => payload?.inventoryId).filter((value): value is string => Boolean(value)))];
+  const [giftsResult, inventoryResult] = await Promise.all([
+    giftIds.length
+      ? supabaseAdmin.from('gifts').select(giftFields).in('id', giftIds)
+      : Promise.resolve({ data: [], error: null }),
+    inventoryIds.length
+      ? supabaseAdmin.from('gift_inventory').select('id, acquired_at, visible_in_profile').in('id', inventoryIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  checkError(giftsResult.error);
+  checkError(inventoryResult.error);
+  const giftById = new Map((giftsResult.data ?? []).map(row => [row.id, toGift(row as GiftRow)]));
+  const inventoryById = new Map((inventoryResult.data ?? []).map(row => [row.id, row]));
   const privacyByUser = await getPrivacyByUserIds(authorIds);
   const profileById = new Map((profiles ?? []).map(row => [
     row.id,
@@ -853,6 +967,9 @@ router.get('/messages', handleRoute(async (req, res) => {
     const reply = row.reply_to_message_id ? replyById.get(row.reply_to_message_id) : null;
     const replyAuthor = reply ? profileById.get(reply.author_id) : null;
     const decodedReply = reply ? decodeMessageContent(reply.content) : null;
+    const giftPayload = decodeGiftContent(row.content);
+    const gift = giftPayload ? giftById.get(giftPayload.giftId) : undefined;
+    const inventory = giftPayload ? inventoryById.get(giftPayload.inventoryId) : undefined;
     const forwardedFrom = decodeForwardedFrom(row.forwarded_from);
     const forwardedPrivacy = forwardedFrom?.authorId
       ? forwardedPrivacyByUser.get(forwardedFrom.authorId)
@@ -863,7 +980,7 @@ router.get('/messages', handleRoute(async (req, res) => {
       authorId: row.author_id,
       authorName: author?.displayName ?? 'Пользователь',
       authorUsername: author?.username ?? '',
-      content: decoded.content,
+      content: giftPayload ? '' : decoded.content,
       imageUrl: decoded.imagePaths[0] ? imageUrlFor(row.id, 0) : null,
       imageUrls: decoded.imagePaths.map((_path, index) => imageUrlFor(row.id, index)),
       createdAt: row.created_at,
@@ -875,6 +992,12 @@ router.get('/messages', handleRoute(async (req, res) => {
       forwardedFrom: forwardedPrivacy?.messageForwarding === 'nobody'
         ? null
         : forwardedFrom?.name ?? null,
+      gift: gift ? {
+        ...gift,
+        inventoryId: giftPayload?.inventoryId,
+        acquiredAt: inventory?.acquired_at,
+        visibleInProfile: inventory?.visible_in_profile,
+      } : undefined,
       isPinned: row.is_pinned,
       reactions: [...(reactionsByMessage.get(row.id) ?? new Map()).entries()]
         .map(([emoji, reaction]) => ({ emoji, ...reaction })),

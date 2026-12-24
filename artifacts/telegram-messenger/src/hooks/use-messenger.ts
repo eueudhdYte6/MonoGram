@@ -6,12 +6,18 @@ import {
   getChannels,
   getConversations,
   getMessages,
+  getGiftInventory,
+  getGifts,
   getPrivacyPreferences,
   getProfile,
+  getSavedMessagesConversation,
   getTypingStatus,
   getWallet,
   joinChannel,
   saveProfile,
+  purchaseGift,
+  sendGift,
+  setGiftVisibility,
   savePrivacyPreference,
   searchUsers,
   sendMessage,
@@ -29,6 +35,9 @@ import {
 
 export const messengerKeys = {
   profile: (userId: string) => ['profile', userId] as const,
+  gifts: ['gifts'] as const,
+  giftInventory: (userId: string) => ['gift-inventory', userId] as const,
+  savedMessages: (userId: string) => ['saved-messages', userId] as const,
   privacyPreferences: (userId: string) => ['privacy-preferences', userId] as const,
   wallet: (userId: string) => ['wallet', userId] as const,
   chats: (userId: string) => ['chats', userId] as const,
@@ -43,6 +52,68 @@ export function useProfile(userId: string) {
     queryKey: messengerKeys.profile(userId),
     queryFn: () => getProfile(userId),
     enabled: Boolean(userId),
+  });
+}
+
+export function useGifts() {
+  return useQuery({
+    queryKey: messengerKeys.gifts,
+    queryFn: getGifts,
+  });
+}
+
+export function useGiftInventory(userId: string) {
+  return useQuery({
+    queryKey: messengerKeys.giftInventory(userId),
+    queryFn: getGiftInventory,
+    enabled: Boolean(userId),
+  });
+}
+
+export function useSavedMessagesConversation(userId: string) {
+  return useQuery({
+    queryKey: messengerKeys.savedMessages(userId),
+    queryFn: getSavedMessagesConversation,
+    enabled: Boolean(userId),
+  });
+}
+
+export function usePurchaseGift(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: purchaseGift,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.wallet(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.giftInventory(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.chats(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.profile(userId) });
+    },
+  });
+}
+
+export function useSendGift(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ giftId, targetId }: { giftId: string; targetId: string }) =>
+      sendGift(giftId, targetId),
+    onSuccess: ({ conversationId }) => {
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.giftInventory(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.chats(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.messages(conversationId) });
+    },
+  });
+}
+
+export function useToggleGiftVisibility(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ inventoryId, visible }: { inventoryId: string; visible: boolean }) =>
+      setGiftVisibility(inventoryId, visible),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.giftInventory(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.profile(userId) });
+      void queryClient.invalidateQueries({ queryKey: messengerKeys.chats(userId) });
+    },
   });
 }
 

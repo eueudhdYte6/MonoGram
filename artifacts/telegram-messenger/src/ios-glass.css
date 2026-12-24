@@ -795,6 +795,48 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tg-profile-info-row:first-child { border-top: 0; }
 .tg-profile-info-row p { margin: 0; font-size: 17px; line-height: 1.3; color: var(--text); }
 .tg-profile-info-row span { font-size: 14px; line-height: 1.3; color: var(--text-2); }
+
+.tg-profile-gifts {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  background: var(--glass-card);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+
+.tg-profile-gifts h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tg-profile-gifts > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tg-profile-gifts article {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--hover);
+  text-align: center;
+}
+
+.tg-profile-gifts .gift-asset {
+  width: 84px;
+  height: 84px;
+}
+
+.tg-profile-gifts span {
+  color: var(--text-2);
+  font-size: 12px;
+}
 .tg-profile-bio-row { padding: 0; }
 .tg-profile-bio-trigger { width: 100%; display: grid; gap: 3px; padding: 16px; text-align: left; border: 0; background: transparent; color: inherit; border-radius: 24px; }
 .tg-profile-bio-trigger:active { background: var(--hover); }
@@ -1486,6 +1528,7 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     backdrop-filter: none;
   }
   .chat-open .composer-main { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 7px; }
+  .chat-open .composer-main--with-gift { grid-template-columns: 42px 42px minmax(0, 1fr); }
   .chat-open .composer-attach {
     width: 42px;
     height: 42px;

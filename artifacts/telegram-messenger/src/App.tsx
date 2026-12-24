@@ -3,11 +3,11 @@ import { createPortal } from 'react-dom';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Route, Switch, Router as WouterRouter, Link, useLocation, useParams } from 'wouter';
 import { AuthProvider, useAuth } from '@/lib/auth-context';
-import { messengerKeys, useChats, useChannels, useCreateChannel, useCreatePost, useJoinChannel, useMessages, usePosts, usePrivacyPreferences, useProfile, useSaveProfile, useSavePrivacyPreference, useSendMessage, useSendStars, useSetMessagePinned, useStartConversation, useToggleMessageReaction, useTypingStatus, useUserSearch, useWallet } from '@/hooks/use-messenger';
+import { messengerKeys, useChats, useChannels, useCreateChannel, useCreatePost, useGiftInventory, useGifts, useJoinChannel, useMessages, usePosts, usePrivacyPreferences, useProfile, usePurchaseGift, useSaveProfile, useSavePrivacyPreference, useSendGift, useSendMessage, useSendStars, useSetMessagePinned, useStartConversation, useToggleGiftVisibility, useToggleMessageReaction, useTypingStatus, useUserSearch, useWallet } from '@/hooks/use-messenger';
 import { usePresence } from '@/hooks/use-presence';
 import { useChatReadState } from '@/hooks/use-chat-read-state';
 import { useUserPreferences, type ChatAccent, type ChatNameColor, type ChatWallpaper } from '@/hooks/use-user-preferences';
-import { defaultPrivacyPreferences, deleteConversation, deleteMessage, forwardMessage, setTypingStatus, uploadMessagePhoto, type Channel, type ChannelPost, type CollectibleUsernameCard, type Conversation, type DirectMessage, type PrivacyPreferenceKey, type PrivacyVisibility, type Profile } from '@/lib/messenger';
+import { defaultPrivacyPreferences, deleteConversation, deleteMessage, forwardMessage, setTypingStatus, uploadGiftAsset, uploadMessagePhoto, type Channel, type ChannelPost, type CollectibleUsernameCard, type Conversation, type DirectMessage, type Gift as GiftData, type GiftInventory, type PrivacyPreferenceKey, type PrivacyVisibility, type Profile } from '@/lib/messenger';
 import { apiBlobRequest, apiRequest } from '@/lib/api';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,7 @@ import NotFound from '@/pages/not-found';
 import { ArrowLeft, ArrowRight, AtSign, Bell, BriefcaseBusiness, Camera, Check, CheckCheck, ChevronDown, ChevronRight, CircleUserRound, Compass, Copy, Crown, Database, Forward, Gift, Hash, ImagePlus, Languages, Laptop, LoaderCircle, LockKeyhole, LogOut, MessageCircle, Mic, Moon, MoreVertical, PenLine, Pin, Phone, Plus, Reply, Search, Send, Settings2, Shield, Sparkles, Star, Sun, Trash2, UserRound, Wallet, X } from 'lucide-react';
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 import { ru } from 'date-fns/locale';
+import lottie from 'lottie-web';
 import './auth-screen.css';
 import './gift-shop.css';
 
@@ -397,6 +398,8 @@ const MessageRow = memo(function MessageRow({
   onReact,
   onOpenViewer,
   onImageLoaded,
+  isSavedMessages,
+  onToggleGiftVisibility,
 }: {
   message: DirectMessage;
   mine: boolean;
@@ -407,6 +410,8 @@ const MessageRow = memo(function MessageRow({
   onReact: (message: DirectMessage, emoji: string) => void;
   onOpenViewer: (sources: string[], initialIndex: number) => void;
   onImageLoaded: () => void;
+  isSavedMessages: boolean;
+  onToggleGiftVisibility: (inventoryId: string, visible: boolean) => void;
 }) {
   const images = messageImageUrls(message);
   return <div
@@ -435,6 +440,17 @@ const MessageRow = memo(function MessageRow({
           onLoaded={onImageLoaded}
         />)}
         {images.length > 4 && <span className="message-image-gallery-count">+{images.length - 4}</span>}
+      </div>}
+      {message.gift && <div className="gift-message-card">
+        <GiftAsset gift={message.gift}/>
+        <b>{message.gift.title}</b>
+        <span>{dateLabel(message.gift.acquiredAt)} · {message.gift.price} звёзд</span>
+        {mine && isSavedMessages && message.gift.inventoryId && <button
+          type="button"
+          onClick={() => onToggleGiftVisibility(message.gift!.inventoryId, !message.gift!.visibleInProfile)}
+        >
+          {message.gift.visibleInProfile ? 'Скрыть' : 'В профиле'}
+        </button>}
       </div>}
       {message.content && <p>{message.content}</p>}
       <time>{clock(message.createdAt)} {mine && <Check size={12}/>}</time>
@@ -841,6 +857,7 @@ function ChatWorkspace() {
   const [leavingMessageIds, setLeavingMessageIds] = useState<Set<string>>(() => new Set());
   const [username, setUsername] = useState('');
   const [newChat, setNewChat] = useState(false);
+  const [giftSendOpen, setGiftSendOpen] = useState(false);
   const [startError, setStartError] = useState('');
   const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
   const id = path.startsWith('/chat/') ? decodeURIComponent(path.slice(6)) : '';
@@ -874,6 +891,7 @@ function ChatWorkspace() {
   const sendMessage = useSendMessage(user?.id || '');
   const setMessagePinned = useSetMessagePinned();
   const toggleReaction = useToggleMessageReaction();
+  const toggleGiftVisibility = useToggleGiftVisibility(user?.id || '');
   const startConversation = useStartConversation(user?.id || '');
   const [draft, setDraft] = useState('');
   const [pendingImages, setPendingImages] = useState<{ file: File; preview: string; uploadedPath?: string }[]>([]);
@@ -1551,6 +1569,8 @@ function ChatWorkspace() {
             onReact={handleReactToMessage}
             onOpenViewer={handleOpenViewer}
             onImageLoaded={handleMessageImageLoaded}
+            isSavedMessages={Boolean(current.isSavedMessages)}
+            onToggleGiftVisibility={(inventoryId, visible) => toggleGiftVisibility.mutate({ inventoryId, visible })}
           />)}</div>}
         </div>
          <form className={`composer ${pendingImages.length ? 'composer--with-image' : ''} ${replyTarget ? 'composer--with-reply' : ''}`} onSubmit={send}>
@@ -1565,9 +1585,10 @@ function ChatWorkspace() {
                <button type="button" aria-label={`Убрать фото ${index + 1}`} onClick={() => removePendingImage(image.preview)}><X size={16}/></button>
              </div>)}
            </div>}
-           <div className="composer-main">
+           <div className={`composer-main${current.isSavedMessages ? ' composer-main--with-gift' : ''}`}>
              <input ref={imageInputRef} className="composer-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={selectImage} aria-label="Выбрать фото"/>
              <button className="composer-attach glass glass-circle" type="button" aria-label="Прикрепить фото" title="Прикрепить фото" onClick={() => imageInputRef.current?.click()} disabled={sendMessage.isPending || uploadingImage} data-testid="button-attach-photo"><ImagePlus size={21}/></button>
+             {current.isSavedMessages && <button className="composer-attach glass glass-circle" type="button" aria-label="Отправить подарок" title="Отправить подарок" onClick={() => setGiftSendOpen(true)} data-testid="button-send-gift"><Gift size={21}/></button>}
              <div className="composer-entry">
               <textarea ref={composerInputRef} aria-label="Текст сообщения" value={draft} onChange={e => updateDraft(e.currentTarget.value)} onBlur={() => stopTyping()} onKeyDown={e => { if (preferences.sendMessageOnEnter && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder={pendingImages.length ? 'Подпись к фото…' : 'Напишите сообщение…'} maxLength={4000} rows={1} data-testid="input-message" />
               <span className="composer-count">{draft.length ? `${draft.length}/4000` : preferences.sendMessageOnEnter ? 'Ввод — отправить' : 'Ввод — новая строка'}</span>
@@ -1642,6 +1663,10 @@ function ChatWorkspace() {
       {startError && <p className="form-error" role="alert">{startError}</p>}
       <button className="primary-button full-button" onClick={() => void beginChat(username, exactSearchPerson)} disabled={!username.trim() || startConversation.isPending} data-testid="button-start-conversation">{startConversation.isPending ? <LoaderCircle className="spin" size={16}/> : <MessageCircle size={16}/>} Начать переписку</button>
     </section></div>}
+    {giftSendOpen && <GiftSendSheet onClose={() => setGiftSendOpen(false)} onSent={conversationId => {
+      setGiftSendOpen(false);
+      setPath(`/chat/${encodeURIComponent(conversationId)}`);
+    }}/>}
     {forwardTarget && typeof document !== 'undefined' && createPortal(
       <div
         className="message-forward-overlay"
@@ -2343,6 +2368,16 @@ function ProfilePage() {
           </div>}
         </div>}
       </section>
+      {profile?.gifts?.length ? <section className="tg-profile-gifts" aria-label="Подарки профиля">
+        <h2>Подарки</h2>
+        <div>
+          {profile.gifts.map(gift => <article key={gift.inventoryId}>
+            <GiftAsset gift={gift}/>
+            <b>{gift.title}</b>
+            <span>{gift.price} звёзд</span>
+          </article>)}
+        </div>
+      </section> : null}
       {bioNotice && <p className="tg-profile-bio-notice" role="status">{bioNotice}</p>}
       {usernameNotice && <p className="tg-profile-username-notice" role="status">{usernameNotice}</p>}
       {foreignActionNotice && <p className="tg-profile-bio-notice" role="status">{foreignActionNotice}</p>}
@@ -2629,28 +2664,65 @@ function StarsPage() {
   </div>;
 }
 
-const giftCatalog = [
-  { id: 'heart', name: 'Сердце с бантом', emoji: '💝', price: 15, brand: 'monogram', collectible: false },
-  { id: 'bear', name: 'Мишка', emoji: '🧸', price: 15, brand: 'monogram', collectible: false },
-  { id: 'gift-box', name: 'Подарок', emoji: '🎁', price: 25, brand: 'monogram', collectible: false },
-  { id: 'rose', name: 'Роза', emoji: '🌹', price: 25, brand: 'monogram', collectible: false },
-  { id: 'cake', name: 'Торт', emoji: '🎂', price: 50, brand: 'monogram', collectible: true },
-  { id: 'bouquet', name: 'Букет', emoji: '💐', price: 50, brand: 'monogram', collectible: true },
-  { id: 'rocket', name: 'Ракета', emoji: '🚀', price: 100, brand: 'original', collectible: true },
-  { id: 'trophy', name: 'Кубок', emoji: '🏆', price: 100, brand: 'original', collectible: true },
-  { id: 'ring', name: 'Кольцо', emoji: '💍', price: 100, brand: 'original', collectible: true },
-] as const;
+function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (gift.assetType !== 'lottie' || !containerRef.current) return;
+    let animation: ReturnType<typeof lottie.loadAnimation> | null = null;
+    let active = true;
+    void fetch(gift.assetUrl)
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        if (!active || !containerRef.current) return;
+        animation = lottie.loadAnimation({
+          container: containerRef.current,
+          renderer: 'svg',
+          loop: true,
+          autoplay: true,
+          animationData: data,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      animation?.destroy();
+    };
+  }, [gift.assetUrl, gift.assetType]);
+  if (gift.assetType === 'lottie') {
+    return <div ref={containerRef} className={`gift-asset gift-asset--lottie ${className}`} aria-label={gift.title}/>;
+  }
+  return <img className={`gift-asset ${className}`} src={gift.assetUrl} alt={gift.title} loading="lazy" decoding="async"/>;
+}
 
 function GiftShopPage() {
   const { user } = useAuth();
   const [, setPath] = useLocation();
   const profileQuery = useProfile(user?.id || '');
   const walletQuery = useWallet(user?.id || '');
-  const [brand, setBrand] = useState<'monogram' | 'original'>('monogram');
+  const giftsQuery = useGifts();
+  const purchaseGift = usePurchaseGift(user?.id || '');
   const [category, setCategory] = useState<'all' | 'collectible'>('all');
-  const visibleGifts = giftCatalog.filter(gift => (
-    gift.brand === brand && (category === 'all' || gift.collectible)
+  const [selectedGift, setSelectedGift] = useState<GiftData | null>(null);
+  const [previewGift, setPreviewGift] = useState<GiftData | null>(null);
+  const [purchaseSuccess, setPurchaseSuccess] = useState<GiftData | null>(null);
+  const [purchaseError, setPurchaseError] = useState('');
+  const [starBurst, setStarBurst] = useState(false);
+  const visibleGifts = (giftsQuery.data ?? []).filter(gift => (
+    category === 'all' || gift.kind === 'collectible'
   ));
+
+  async function buyGift(gift: GiftData) {
+    setPurchaseError('');
+    try {
+      await purchaseGift.mutateAsync(gift.id);
+      setSelectedGift(null);
+      setPurchaseSuccess(gift);
+      setStarBurst(true);
+      window.setTimeout(() => setStarBurst(false), 900);
+    } catch (cause) {
+      setPurchaseError(userError(cause, 'Не удалось купить подарок.'));
+    }
+  }
 
   return <main className="gift-shop" aria-label="Магазин подарков" data-testid="gift-shop">
     <div className="gift-shop__content">
@@ -2684,25 +2756,156 @@ function GiftShopPage() {
 
       {walletQuery.isError && <p className="gift-shop__notice" role="alert">Не удалось обновить баланс из кошелька.</p>}
 
-      <div className="gift-shop__brands" role="group" aria-label="Каталог подарков">
-        <button type="button" aria-pressed={brand === 'monogram'} onClick={() => setBrand('monogram')} data-testid="gift-brand-monogram">MonoGram</button>
-        <button type="button" aria-pressed={brand === 'original'} onClick={() => setBrand('original')} data-testid="gift-brand-original">Оригинал</button>
-      </div>
       <div className="gift-shop__categories" role="group" aria-label="Тип подарка">
         <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')} data-testid="gift-category-all">Все</button>
         <button type="button" aria-pressed={category === 'collectible'} onClick={() => setCategory('collectible')} data-testid="gift-category-collectible">Коллекционные</button>
       </div>
 
-      {visibleGifts.length > 0
+      {giftsQuery.isLoading
+        ? <p className="gift-shop__empty">Загружаем подарки…</p>
+        : giftsQuery.isError
+          ? <p className="gift-shop__empty" role="alert">Не удалось загрузить подарки.</p>
+          : visibleGifts.length > 0
         ? <section className="gift-shop__grid" aria-label="Список подарков">
-            {visibleGifts.map(gift => <article className="gift-shop__card" key={gift.id} data-testid={`gift-${gift.id}`}>
-              <span className="gift-shop__emoji" role="img" aria-label={gift.name}>{gift.emoji}</span>
+            {visibleGifts.map(gift => <button type="button" className="gift-shop__card" key={gift.id} onClick={() => setSelectedGift(gift)} data-testid={`gift-${gift.id}`}>
+              <GiftAsset gift={gift} className="gift-shop__asset"/>
               <span className="gift-shop__price"><Star size={23} fill="currentColor"/>{gift.price}</span>
-            </article>)}
+            </button>)}
           </section>
         : <p className="gift-shop__empty">В этой категории пока нет подарков.</p>}
     </div>
+    {selectedGift && <div className="gift-sheet-backdrop" role="presentation" onPointerDown={event => {
+      if (event.target === event.currentTarget) setSelectedGift(null);
+    }}>
+      <section className="gift-sheet glass-card" role="dialog" aria-modal="true" aria-label={selectedGift.title}>
+        <GiftAsset gift={selectedGift} className="gift-sheet__asset"/>
+        <h2>{selectedGift.title}</h2>
+        <span className="gift-sheet__price"><Star size={22} fill="currentColor"/>{selectedGift.price}</span>
+        {purchaseError && <p className="form-error" role="alert">{purchaseError}</p>}
+        <div className="gift-sheet__actions">
+          {selectedGift.kind === 'regular' && <button type="button" className="outline-button" onClick={() => setPreviewGift(selectedGift)}>Посмотреть</button>}
+          <button type="button" className="primary-button" disabled={purchaseGift.isPending} onClick={() => void buyGift(selectedGift)}>
+            {purchaseGift.isPending ? 'Покупаем…' : 'Купить'}
+          </button>
+        </div>
+      </section>
+    </div>}
+    {previewGift && <div className="gift-preview-backdrop" role="presentation" onPointerDown={event => {
+      if (event.target === event.currentTarget) setPreviewGift(null);
+    }}>
+      <section className="gift-preview-card" role="dialog" aria-modal="true" aria-label={previewGift.title}>
+        <GiftAsset gift={previewGift} className="gift-preview-card__asset"/>
+        <h2>{previewGift.title}</h2>
+        <button type="button" className="primary-button" onClick={() => setPreviewGift(null)}>ОК</button>
+      </section>
+    </div>}
+    {purchaseSuccess && <div className="gift-success-backdrop" role="presentation">
+      <section className="gift-success-card" role="dialog" aria-modal="true">
+        <GiftAsset gift={purchaseSuccess} className="gift-success-card__asset"/>
+        <h2>Сохранённый подарок</h2>
+        <p>Подарок сохранён в «Избранном».</p>
+        <button type="button" className="primary-button" onClick={() => setPurchaseSuccess(null)}>ОК</button>
+      </section>
+    </div>}
+    {starBurst && <div className="gift-star-burst" aria-hidden="true">{[0,1,2,3,4,5].map(index => <Star key={index} style={{ '--star-index': index } as CSSProperties}/>)}</div>}
   </main>;
+}
+
+function GiftSendSheet({ onClose, onSent }: { onClose: () => void; onSent: (conversationId: string) => void }) {
+  const { user } = useAuth();
+  const profileQuery = useProfile(user?.id || '');
+  const inventoryQuery = useGiftInventory(user?.id || '');
+  const sendGift = useSendGift(user?.id || '');
+  const [term, setTerm] = useState('');
+  const [target, setTarget] = useState<Profile | null>(null);
+  const [selected, setSelected] = useState<GiftInventory | null>(null);
+  const [error, setError] = useState('');
+  const search = useUserSearch(term.trim().replace(/^@/, ''), user?.id || '');
+  const canSearch = canSearchUsers(term.trim().replace(/^@/, ''));
+
+  async function sendSelected() {
+    if (!selected || !target) return;
+    setError('');
+    try {
+      const result = await sendGift.mutateAsync({
+        giftId: selected.giftId,
+        targetId: target.id,
+      });
+      onSent(result.conversationId);
+    } catch (cause) {
+      setError(userError(cause, 'Не удалось отправить подарок.'));
+    }
+  }
+
+  return createPortal(
+    <div className="gift-send-backdrop" role="presentation" onPointerDown={event => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <section className="gift-send-sheet" role="dialog" aria-modal="true" aria-label="Отправить подарок">
+        <header>
+          <button type="button" onClick={onClose} aria-label="Закрыть"><X size={20}/></button>
+          <h2>Отправить подарок</h2>
+          <span aria-hidden="true"/>
+        </header>
+        {selected
+          ? <div className="gift-send-selected">
+            <GiftAsset gift={selected.gift} className="gift-send-selected__asset"/>
+            <h3>{selected.gift.title}</h3>
+            <span className="gift-sheet__price"><Star size={20} fill="currentColor"/>{selected.gift.price}</span>
+            <div className="gift-send-target">
+              <button type="button" className={!target ? 'is-active' : ''} onClick={() => setTarget(profileQuery.data ?? null)}>
+                <Avatar profile={profileQuery.data} size="sm"/><span>Себе</span>
+              </button>
+              <label>
+                <Search size={16}/>
+                <input value={term} onChange={event => setTerm(event.currentTarget.value)} placeholder="Поиск человека"/>
+              </label>
+            </div>
+            {canSearch && <div className="gift-send-search">
+              {search.isLoading
+                ? <span>Ищем…</span>
+                : search.data?.map(person => <button type="button" key={person.id} onClick={() => setTarget(person)}>
+                  <Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span>
+                </button>)}
+            </div>}
+            {target && <p className="gift-send-recipient">Получатель: {target.displayName}</p>}
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button type="button" className="primary-button" disabled={!target || sendGift.isPending} onClick={() => void sendSelected()}>
+              {sendGift.isPending ? 'Отправляем…' : 'Отправить'}
+            </button>
+          </div>
+          : <>
+            <div className="gift-send-target">
+              <button type="button" onClick={() => setTarget(profileQuery.data ?? null)}>
+                <Avatar profile={profileQuery.data} size="sm"/><span>Себе</span>
+              </button>
+              <label>
+                <Search size={16}/>
+                <input value={term} onChange={event => setTerm(event.currentTarget.value)} placeholder="Поиск человека"/>
+              </label>
+            </div>
+            {canSearch && <div className="gift-send-search">
+              {search.isLoading
+                ? <span>Ищем…</span>
+                : search.data?.map(person => <button type="button" key={person.id} onClick={() => setTarget(person)}>
+                  <Avatar profile={person} size="sm"/><span><b>{person.displayName}</b><small>{profileIdentifier(person)}</small></span>
+                </button>)}
+            </div>}
+            {target && <p className="gift-send-recipient">Получатель: {target.displayName}</p>}
+            <h3>Ваши подарки</h3>
+            <div className="gift-send-list">
+              {inventoryQuery.isLoading
+                ? <span>Загружаем подарки…</span>
+                : inventoryQuery.data?.map(item => <button type="button" key={item.id} onClick={() => setSelected(item)}>
+                  <GiftAsset gift={item.gift}/>
+                  <span>{item.gift.title}</span>
+                </button>)}
+            </div>
+          </>}
+      </section>
+    </div>,
+    document.body,
+  );
 }
 
 function CollectibleUsernamePage() {
@@ -2854,6 +3057,15 @@ function AdminStarsPage() {
   const [collectibleBusy, setCollectibleBusy] = useState(false);
   const [collectibleError, setCollectibleError] = useState('');
   const [collectibleFeedback, setCollectibleFeedback] = useState('');
+  const [gifts, setGifts] = useState<GiftData[]>([]);
+  const [giftTitle, setGiftTitle] = useState('');
+  const [giftPrice, setGiftPrice] = useState('');
+  const [giftKind, setGiftKind] = useState<'regular' | 'collectible'>('regular');
+  const [giftAsset, setGiftAsset] = useState<{ assetUrl: string; assetType: GiftData['assetType'] } | null>(null);
+  const [editingGiftId, setEditingGiftId] = useState('');
+  const [giftBusy, setGiftBusy] = useState(false);
+  const [giftError, setGiftError] = useState('');
+  const [giftFeedback, setGiftFeedback] = useState('');
 
   async function loadCollectibles() {
     try {
@@ -2864,8 +3076,19 @@ function AdminStarsPage() {
     }
   }
 
+  async function loadGifts() {
+    try {
+      setGifts(await apiRequest<GiftData[]>('/api/messenger/admin/gifts'));
+    } catch (cause) {
+      setGiftError(userError(cause, 'Не удалось загрузить подарки.'));
+    }
+  }
+
   useEffect(() => {
-    if (user?.isAdmin) void loadCollectibles();
+    if (user?.isAdmin) {
+      void loadCollectibles();
+      void loadGifts();
+    }
   }, [user?.isAdmin]);
 
   async function submit(event: FormEvent) {
@@ -2923,6 +3146,86 @@ function AdminStarsPage() {
       await loadCollectibles();
     } catch (cause) {
       setCollectibleError(userError(cause, 'Не удалось удалить юзернейм.'));
+    }
+  }
+
+  async function uploadGiftFile(file: File) {
+      setGiftError('');
+      setGiftBusy(true);
+      try {
+        setGiftAsset(await uploadGiftAsset(file));
+      } catch (cause) {
+        setGiftError(userError(cause, 'Не удалось обработать файл подарка.'));
+      } finally {
+        setGiftBusy(false);
+      }
+  }
+
+  function resetGiftForm() {
+      setEditingGiftId('');
+      setGiftTitle('');
+      setGiftPrice('');
+      setGiftKind('regular');
+      setGiftAsset(null);
+  }
+
+  async function submitGift(event: FormEvent) {
+      event.preventDefault();
+      setGiftError('');
+      setGiftFeedback('');
+      if (!giftTitle.trim() || !giftPrice || (!editingGiftId && !giftAsset)) {
+        setGiftError('Заполните название, цену и файл подарка.');
+        return;
+      }
+      setGiftBusy(true);
+      try {
+        const body = {
+          title: giftTitle.trim(),
+          price: Number(giftPrice),
+          kind: giftKind,
+          ...(giftAsset ? giftAsset : {}),
+        };
+        if (editingGiftId) {
+          await apiRequest(`/api/messenger/admin/gifts/${encodeURIComponent(editingGiftId)}`, {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+          });
+          setGiftFeedback('Подарок обновлён.');
+        } else {
+          await apiRequest('/api/messenger/admin/gifts', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          });
+          setGiftFeedback('Подарок выпущен.');
+        }
+        resetGiftForm();
+        await loadGifts();
+      } catch (cause) {
+        setGiftError(userError(cause, 'Не удалось сохранить подарок.'));
+      } finally {
+        setGiftBusy(false);
+      }
+  }
+
+  function editGift(gift: GiftData) {
+      setEditingGiftId(gift.id);
+      setGiftTitle(gift.title);
+      setGiftPrice(String(gift.price));
+      setGiftKind(gift.kind);
+      setGiftAsset({ assetUrl: gift.assetUrl, assetType: gift.assetType });
+      setGiftFeedback('');
+      setGiftError('');
+  }
+
+  async function deleteGift(id: string) {
+      setGiftError('');
+      setGiftFeedback('');
+      try {
+        await apiRequest(`/api/messenger/admin/gifts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        setGiftFeedback('Подарок удалён.');
+        await loadGifts();
+      } catch (cause) {
+        setGiftError(userError(cause, 'Не удалось удалить подарок.'));
     }
   }
 
@@ -3002,6 +3305,60 @@ function AdminStarsPage() {
           </div>
         ))}
         {!collectibles.length && <p className="mono-settings-empty">Коллекционных юзернеймов пока нет.</p>}
+      </div>
+    </section>
+    <section className="glass-card settings-card admin-gifts" aria-label="Подарки">
+      <div className="settings-heading">
+        <div><h2>Подарки</h2><p>Выпуск обычных и коллекционных подарков.</p></div>
+      </div>
+      <form className="form-stack" onSubmit={event => void submitGift(event)}>
+        <div data-slot="form-item">
+          <label htmlFor="gift-title">Название</label>
+          <Input id="gift-title" required value={giftTitle} onChange={event => setGiftTitle(event.target.value)} placeholder="Например, Торт" />
+        </div>
+        <div data-slot="form-item">
+          <label htmlFor="gift-price">Цена, звёзды</label>
+          <Input id="gift-price" type="number" min={1} required value={giftPrice} onChange={event => setGiftPrice(event.target.value)} />
+        </div>
+        <div data-slot="form-item">
+          <label htmlFor="gift-kind">Тип</label>
+          <select id="gift-kind" value={giftKind} onChange={event => setGiftKind(event.currentTarget.value as 'regular' | 'collectible')}>
+            <option value="regular">Обычный</option>
+            <option value="collectible">Коллекционный</option>
+          </select>
+        </div>
+        <div data-slot="form-item">
+          <label htmlFor="gift-file">Картинка / анимация</label>
+          <Input
+            id="gift-file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,application/json"
+            onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              if (file) void uploadGiftFile(file);
+            }}
+          />
+          {giftAsset && <small>Файл готов: {giftAsset.assetType}</small>}
+        </div>
+        {giftError && <p className="form-error" role="alert">{giftError}</p>}
+        {giftFeedback && <p className="saved-note" role="status">{giftFeedback}</p>}
+        <div className="form-actions">
+          <Button className="primary-button" type="submit" disabled={giftBusy || !giftTitle || !giftPrice || (!editingGiftId && !giftAsset)}>
+            {giftBusy ? <><LoaderCircle className="spin" size={16}/> Обрабатываем…</> : <><Gift size={16}/> {editingGiftId ? 'Сохранить' : 'Выпустить'}</>}
+          </Button>
+          {editingGiftId && <button type="button" className="outline-button" onClick={resetGiftForm}>Отмена</button>}
+        </div>
+      </form>
+      <div className="gift-admin-list">
+        {gifts.map(gift => (
+          <div className="gift-admin-row" key={gift.id}>
+            <GiftAsset gift={gift} />
+            <div><b>{gift.title}</b><span>{gift.kind === 'collectible' ? 'Коллекционный' : 'Обычный'} · {gift.price} звёзд</span></div>
+            <button type="button" onClick={() => editGift(gift)} aria-label={`Редактировать ${gift.title}`}><PenLine size={16}/></button>
+            <button type="button" onClick={() => void deleteGift(gift.id)} aria-label={`Удалить ${gift.title}`}><Trash2 size={16}/></button>
+          </div>
+        ))}
+        {!gifts.length && <p className="mono-settings-empty">Подарков пока нет.</p>}
       </div>
     </section>
   </div>;

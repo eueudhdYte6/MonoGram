@@ -11,6 +11,36 @@ export type Profile = {
   lastSeenVisibility: PrivacyVisibility;
   phone: string | null;
   collectibleUsernames: CollectibleUsername[];
+  gifts: ProfileGift[];
+};
+
+export type Gift = {
+  id: string;
+  title: string;
+  price: number;
+  kind: 'regular' | 'collectible';
+  assetUrl: string;
+  assetType: 'image' | 'animated' | 'lottie';
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ProfileGift = Gift & {
+  inventoryId: string;
+  acquiredAt: string;
+  visibleInProfile: boolean;
+};
+
+export type GiftInventory = {
+  id: string;
+  ownerId: string;
+  giftId: string;
+  kind: 'regular' | 'collectible';
+  acquiredAt: string;
+  visibleInProfile: boolean;
+  source: 'purchase' | 'received';
+  receivedFrom: string | null;
+  gift: Gift;
 };
 
 export type CollectibleUsername = {
@@ -39,6 +69,7 @@ export type DirectMessage = {
   createdAt: string;
   replyTo?: { id: string; authorName: string; content: string } | null;
   forwardedFrom?: string | null;
+  gift?: ProfileGift;
   isPinned?: boolean;
   reactions?: { emoji: string; count: number; reactedByMe: boolean }[];
   isRead?: boolean;
@@ -50,6 +81,7 @@ export type Conversation = {
   person: Profile;
   lastMessage: DirectMessage | null;
   unreadCount?: number;
+  isSavedMessages?: boolean;
 };
 
 export type Channel = {
@@ -133,6 +165,51 @@ export function saveProfile(input: {
   return apiRequest('/api/messenger/profile', {
     method: 'PATCH',
     body: json(input),
+  });
+}
+
+export function getGifts(): Promise<Gift[]> {
+  return apiRequest('/api/messenger/gifts');
+}
+
+export async function uploadGiftAsset(file: File): Promise<{ assetUrl: string; assetType: Gift['assetType'] }> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
+    reader.readAsDataURL(file);
+  });
+  return apiRequest('/api/messenger/admin/gifts/upload', {
+    method: 'POST',
+    body: json({ dataUrl, filename: file.name }),
+  });
+}
+
+export function getGiftInventory(): Promise<GiftInventory[]> {
+  return apiRequest('/api/messenger/gifts/inventory');
+}
+
+export function purchaseGift(giftId: string): Promise<{ balance: number }> {
+  return apiRequest(`/api/messenger/gifts/${encodeURIComponent(giftId)}/purchase`, {
+    method: 'POST',
+  });
+}
+
+export function sendGift(giftId: string, targetId: string): Promise<{ conversationId: string }> {
+  return apiRequest(`/api/messenger/gifts/${encodeURIComponent(giftId)}/send`, {
+    method: 'POST',
+    body: json({ targetId }),
+  });
+}
+
+export function getSavedMessagesConversation(): Promise<{ conversationId: string }> {
+  return apiRequest('/api/messenger/gifts/saved-conversation');
+}
+
+export function setGiftVisibility(inventoryId: string, visible: boolean): Promise<{ ok: boolean }> {
+  return apiRequest(`/api/messenger/gifts/inventory/${encodeURIComponent(inventoryId)}/visibility`, {
+    method: 'PATCH',
+    body: json({ visible }),
   });
 }
 
