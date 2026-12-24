@@ -61,7 +61,7 @@
   position: absolute;
   z-index: 1;
   top: 76px;
-  right: 12px;
+  right: 8px;
   display: grid;
   justify-items: end;
   gap: 4px;
@@ -72,7 +72,7 @@
 .gift-shop__balance::before {
   position: absolute;
   z-index: -1;
-  inset: -6px -9px;
+  inset: -5px -7px;
   border: 1px solid rgba(255, 255, 255, .26);
   border-radius: 999px;
   background: rgba(255, 255, 255, .08);
@@ -88,7 +88,7 @@
 .gift-shop__balance strong {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   font-size: 20px;
   font-weight: 600;
 }
@@ -100,8 +100,8 @@
 }
 
 .gift-shop__balance strong svg {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 
 .gift-shop__balance button {
@@ -760,7 +760,7 @@
 
   .gift-shop__balance {
     top: 66px;
-    right: 12px;
+    right: 8px;
     font-size: 15px;
   }
 
