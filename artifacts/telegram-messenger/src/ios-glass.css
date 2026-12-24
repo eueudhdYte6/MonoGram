@@ -3577,6 +3577,16 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
   box-shadow: var(--glass-shadow) !important;
 }
 
+.mono-settings-page .mono-screen-header::before {
+  content: none;
+  display: none;
+}
+
+.mono-settings-group,
+.mono-settings-money {
+  contain: layout;
+}
+
 :root:not([data-theme="light"]) .mono-chat-preview,
 :root:not([data-theme="light"]) .mono-settings-detail-page.mono-settings-detail-content--chats .mono-settings-wallpaper-swatch {
   background-color: transparent !important;
