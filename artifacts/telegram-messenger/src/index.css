@@ -536,6 +536,57 @@ a { color:inherit; text-decoration:none; }
 .collectible-admin-row > div { display: grid; gap: 3px; min-width: 0; }
 .collectible-admin-row b { color: #70b9f2; }
 .collectible-admin-row span, .collectible-admin-row small { color: var(--text-2); }
+
+.gift-admin-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.gift-admin-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 34px 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-top: 1px solid var(--sep);
+}
+
+.gift-admin-row > .gift-asset {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.gift-admin-row > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.gift-admin-row b,
+.gift-admin-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-admin-row span {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.gift-admin-row button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--text-2);
+  background: var(--hover);
+}
 .collectible-delete {
   display: inline-flex;
   align-items: center;
