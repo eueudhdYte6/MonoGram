@@ -400,6 +400,7 @@ const MessageRow = memo(function MessageRow({
   onImageLoaded,
   isSavedMessages,
   onToggleGiftVisibility,
+  onOpenGift,
 }: {
   message: DirectMessage;
   mine: boolean;
@@ -412,6 +413,7 @@ const MessageRow = memo(function MessageRow({
   onImageLoaded: () => void;
   isSavedMessages: boolean;
   onToggleGiftVisibility: (inventoryId: string, visible: boolean) => void;
+  onOpenGift: (gift: NonNullable<DirectMessage['gift']>) => void;
 }) {
   const images = messageImageUrls(message);
   return <div
@@ -441,15 +443,36 @@ const MessageRow = memo(function MessageRow({
         />)}
         {images.length > 4 && <span className="message-image-gallery-count">+{images.length - 4}</span>}
       </div>}
-      {message.gift && <div className="gift-message-card">
+      {message.gift && <div
+        className="gift-message-card"
+        role="button"
+        tabIndex={0}
+        onClick={() => onOpenGift(message.gift!)}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') onOpenGift(message.gift!);
+        }}
+      >
         <GiftAsset gift={message.gift}/>
         <b>{message.gift.title}</b>
         <span>{formatDistanceToNow(new Date(message.gift.acquiredAt), { addSuffix: true, locale: ru })} · {message.gift.price} звёзд</span>
+        <button
+          type="button"
+          className="gift-message-card__view"
+          onClick={event => {
+            event.stopPropagation();
+            onOpenGift(message.gift!);
+          }}
+        >
+          Посмотреть
+        </button>
         {mine && isSavedMessages && message.gift.inventoryId && <div className="gift-message-card__visibility">
           Подарок {message.gift.visibleInProfile ? 'виден в Вашем профиле.' : 'скрыт из Вашего профиля.'}
           <button
             type="button"
-            onClick={() => onToggleGiftVisibility(message.gift!.inventoryId, !message.gift!.visibleInProfile)}
+            onClick={event => {
+              event.stopPropagation();
+              onToggleGiftVisibility(message.gift!.inventoryId, !message.gift!.visibleInProfile);
+            }}
           >
             {message.gift.visibleInProfile ? 'Скрыть' : 'Показать'}
           </button>
@@ -861,6 +884,7 @@ function ChatWorkspace() {
   const [username, setUsername] = useState('');
   const [newChat, setNewChat] = useState(false);
   const [giftSendOpen, setGiftSendOpen] = useState(false);
+  const [giftView, setGiftView] = useState<DirectMessage['gift'] | null>(null);
   const [startError, setStartError] = useState('');
   const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
   const id = path.startsWith('/chat/') ? decodeURIComponent(path.slice(6)) : '';
@@ -1574,6 +1598,7 @@ function ChatWorkspace() {
             onImageLoaded={handleMessageImageLoaded}
             isSavedMessages={Boolean(current.isSavedMessages)}
             onToggleGiftVisibility={(inventoryId, visible) => toggleGiftVisibility.mutate({ inventoryId, visible })}
+            onOpenGift={gift => setGiftView(gift)}
           />)}</div>}
         </div>
          <form className={`composer ${pendingImages.length ? 'composer--with-image' : ''} ${replyTarget ? 'composer--with-reply' : ''}`} onSubmit={send}>
@@ -1670,6 +1695,20 @@ function ChatWorkspace() {
       setGiftSendOpen(false);
       setPath(`/chat/${encodeURIComponent(conversationId)}`);
     }}/>}
+    {giftView && <div className="gift-view-backdrop" role="presentation" onPointerDown={event => {
+      if (event.target === event.currentTarget) setGiftView(null);
+    }}>
+      <section className="gift-view-sheet" role="dialog" aria-modal="true" aria-label="Сохранённый подарок">
+        <GiftAsset gift={giftView}/>
+        <h2>Сохранённый подарок</h2>
+        <span>{formatDistanceToNow(new Date(giftView.acquiredAt), { addSuffix: true, locale: ru })} · {giftView.price} звёзд</span>
+        <p>Подарок {giftView.visibleInProfile ? 'виден в Вашем профиле.' : 'скрыт из Вашего профиля.'} <button type="button" onClick={() => {
+          toggleGiftVisibility.mutate({ inventoryId: giftView.inventoryId, visible: !giftView.visibleInProfile });
+          setGiftView(current => current ? { ...current, visibleInProfile: !current.visibleInProfile } : null);
+        }}>{giftView.visibleInProfile ? 'Скрыть' : 'Показать'}</button></p>
+        <button type="button" className="primary-button" onClick={() => setGiftView(null)}>ОК</button>
+      </section>
+    </div>}
     {forwardTarget && typeof document !== 'undefined' && createPortal(
       <div
         className="message-forward-overlay"
@@ -2706,7 +2745,6 @@ function GiftShopPage() {
   const purchaseGift = usePurchaseGift(user?.id || '');
   const [category, setCategory] = useState<'all' | 'collectible'>('all');
   const [selectedGift, setSelectedGift] = useState<GiftData | null>(null);
-  const [purchaseSuccess, setPurchaseSuccess] = useState<GiftData | null>(null);
   const [purchaseError, setPurchaseError] = useState('');
   const [starBurst, setStarBurst] = useState(false);
   const visibleGifts = (giftsQuery.data ?? []).filter(gift => (
@@ -2718,9 +2756,10 @@ function GiftShopPage() {
     try {
       await purchaseGift.mutateAsync(gift.id);
       setSelectedGift(null);
-      setPurchaseSuccess(gift);
       setStarBurst(true);
       window.setTimeout(() => setStarBurst(false), 900);
+      const saved = await apiRequest<{ conversationId: string }>('/api/messenger/gifts/saved-conversation');
+      setPath(`/chat/${encodeURIComponent(saved.conversationId)}`);
     } catch (cause) {
       setPurchaseError(userError(cause, 'Не удалось купить подарок.'));
     }
@@ -2789,14 +2828,6 @@ function GiftShopPage() {
             {purchaseGift.isPending ? 'Покупаем…' : 'Купить'}
           </button>
         </div>
-      </section>
-    </div>}
-    {purchaseSuccess && <div className="gift-success-backdrop" role="presentation">
-      <section className="gift-success-card" role="dialog" aria-modal="true">
-        <GiftAsset gift={purchaseSuccess} className="gift-success-card__asset"/>
-        <h2>Сохранённый подарок</h2>
-        <p>Подарок сохранён в «Избранном».</p>
-        <button type="button" className="primary-button" onClick={() => setPurchaseSuccess(null)}>ОК</button>
       </section>
     </div>}
     {starBurst && <div className="gift-star-burst" aria-hidden="true">{[0,1,2,3,4,5].map(index => <Star key={index} style={{ '--star-index': index } as CSSProperties}/>)}</div>}
