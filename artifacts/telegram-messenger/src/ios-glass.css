@@ -1528,7 +1528,6 @@ html, body { background-color: var(--bg-edge); color: var(--text); }
     backdrop-filter: none;
   }
   .chat-open .composer-main { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 7px; }
-  .chat-open .composer-main--with-gift { grid-template-columns: 42px 42px minmax(0, 1fr); }
   .chat-open .composer-attach {
     width: 42px;
     height: 42px;

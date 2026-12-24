@@ -865,7 +865,6 @@ function ChatWorkspace() {
   const [leavingMessageIds, setLeavingMessageIds] = useState<Set<string>>(() => new Set());
   const [username, setUsername] = useState('');
   const [newChat, setNewChat] = useState(false);
-  const [giftSendOpen, setGiftSendOpen] = useState(false);
   const [giftView, setGiftView] = useState<DirectMessage['gift'] | null>(null);
   const [startError, setStartError] = useState('');
   const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
@@ -1593,10 +1592,9 @@ function ChatWorkspace() {
                <button type="button" aria-label={`Убрать фото ${index + 1}`} onClick={() => removePendingImage(image.preview)}><X size={16}/></button>
              </div>)}
            </div>}
-           <div className={`composer-main${current.isSavedMessages ? ' composer-main--with-gift' : ''}`}>
+           <div className="composer-main">
              <input ref={imageInputRef} className="composer-file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={selectImage} aria-label="Выбрать фото"/>
              <button className="composer-attach glass glass-circle" type="button" aria-label="Прикрепить фото" title="Прикрепить фото" onClick={() => imageInputRef.current?.click()} disabled={sendMessage.isPending || uploadingImage} data-testid="button-attach-photo"><ImagePlus size={21}/></button>
-             {current.isSavedMessages && <button className="composer-attach glass glass-circle" type="button" aria-label="Отправить подарок" title="Отправить подарок" onClick={() => setGiftSendOpen(true)} data-testid="button-send-gift"><Gift size={21}/></button>}
              <div className="composer-entry">
               <textarea ref={composerInputRef} aria-label="Текст сообщения" value={draft} onChange={e => updateDraft(e.currentTarget.value)} onBlur={() => stopTyping()} onKeyDown={e => { if (preferences.sendMessageOnEnter && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} placeholder={pendingImages.length ? 'Подпись к фото…' : 'Напишите сообщение…'} maxLength={4000} rows={1} data-testid="input-message" />
               <span className="composer-count">{draft.length ? `${draft.length}/4000` : preferences.sendMessageOnEnter ? 'Ввод — отправить' : 'Ввод — новая строка'}</span>
@@ -1671,10 +1669,6 @@ function ChatWorkspace() {
       {startError && <p className="form-error" role="alert">{startError}</p>}
       <button className="primary-button full-button" onClick={() => void beginChat(username, exactSearchPerson)} disabled={!username.trim() || startConversation.isPending} data-testid="button-start-conversation">{startConversation.isPending ? <LoaderCircle className="spin" size={16}/> : <MessageCircle size={16}/>} Начать переписку</button>
     </section></div>}
-    {giftSendOpen && <GiftSendSheet onClose={() => setGiftSendOpen(false)} onSent={conversationId => {
-      setGiftSendOpen(false);
-      setPath(`/chat/${encodeURIComponent(conversationId)}`);
-    }}/>}
     {giftView && <div className="gift-view-backdrop" role="presentation" onPointerDown={event => {
       if (event.target === event.currentTarget) setGiftView(null);
     }}>
@@ -3581,7 +3575,7 @@ function SettingsPage() {
     { label: 'Звёзды MonoGram', description: 'Баланс и история операций', icon: Star, color: '#e6a02f', href: '/stars', value: walletQuery.data ? `${walletQuery.data.balance}` : undefined, testId: 'settings-stars' },
     { label: 'Заработанные GRAM', description: 'Экран начислений', icon: Sparkles, color: '#229dd1', section: 'gram', testId: 'settings-gram' },
     { label: 'Telegram для бизнеса', description: 'Каналы и публикации', icon: BriefcaseBusiness, color: '#df5361', href: '/channels', testId: 'settings-business' },
-    { label: 'Отправить подарок', description: 'Магазин подарков', icon: Gift, color: '#e67b35', href: '/gifts', testId: 'settings-gift' },
+    { label: 'Отправить подарок', description: 'Выбрать подарок для друга', icon: Gift, color: '#e67b35', href: '/settings/gift', testId: 'settings-gift' },
   ];
   const visibleSettingsRows = settingsRows.filter(item => matches(`${item.label} ${item.description} ${item.value || ''}`));
   const visibleMoneyRows = moneyRows.filter(item => matches(`${item.label} ${item.description} ${item.value || ''}`));
@@ -3885,7 +3879,10 @@ function SettingsPage() {
         content = <section className="mono-settings-feature-screen"><span className="mono-settings-feature-icon"><Sparkles size={25}/></span><h2>Заработанные GRAM</h2><p>Здесь будет отображаться история начислений. Сейчас в MonoGram нет программы начисления GRAM.</p></section>;
         break;
       case 'gift':
-        content = <section className="mono-settings-feature-screen"><span className="mono-settings-feature-icon"><Gift size={25}/></span><h2>Подарки</h2><p>Откройте каталог, чтобы посмотреть доступные подарки.</p><button className="primary-button" type="button" onClick={() => setPath('/gifts')}>Открыть магазин</button></section>;
+        content = <GiftSendSheet
+          onClose={() => setPath('/settings')}
+          onSent={conversationId => setPath(`/chat/${encodeURIComponent(conversationId)}`)}
+        />;
         break;
       default:
         content = <StateBlock title="Раздел не найден" detail="Вернитесь к списку настроек." action="К настройкам" onAction={() => setPath('/settings')}/>;
