@@ -2661,6 +2661,34 @@ function StarsPage() {
 }
 
 const lottieDataCache = new Map<string, Promise<unknown>>();
+type GiftAnimation = ReturnType<typeof lottie.loadAnimation>;
+const maxConcurrentGiftAnimations = 2;
+const activeGiftAnimations = new Set<GiftAnimation>();
+const queuedGiftAnimations = new Map<GiftAnimation, () => void>();
+
+function requestGiftAnimation(animation: GiftAnimation, start: () => void) {
+  if (activeGiftAnimations.has(animation)) {
+    start();
+    return;
+  }
+  if (activeGiftAnimations.size < maxConcurrentGiftAnimations) {
+    activeGiftAnimations.add(animation);
+    start();
+    return;
+  }
+  queuedGiftAnimations.set(animation, start);
+}
+
+function releaseGiftAnimation(animation: GiftAnimation) {
+  queuedGiftAnimations.delete(animation);
+  if (!activeGiftAnimations.delete(animation)) return;
+  const next = queuedGiftAnimations.entries().next();
+  if (next.done) return;
+  const [nextAnimation, start] = next.value;
+  queuedGiftAnimations.delete(nextAnimation);
+  activeGiftAnimations.add(nextAnimation);
+  start();
+}
 
 function loadLottieData(url: string) {
   const cached = lottieDataCache.get(url);
@@ -2678,7 +2706,6 @@ function loadLottieData(url: string) {
 const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: GiftData; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<ReturnType<typeof lottie.loadAnimation> | null>(null);
-  const animationStartedRef = useRef(false);
   const animationCompletedRef = useRef(false);
   const [visibleAssetUrl, setVisibleAssetUrl] = useState<string | null>(null);
   const [readySrc, setReadySrc] = useState<string | null>(null);
@@ -2712,7 +2739,6 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
         });
         animation.pause();
         animationRef.current = animation;
-        animationStartedRef.current = false;
         animationCompletedRef.current = false;
         animation.setSubframe(false);
         setReadySrc(gift.assetUrl);
@@ -2722,16 +2748,13 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
       });
     return () => { active = false; };
   }, [gift.assetUrl, gift.assetType, isVisible]);
-  useEffect(() => () => {
-    animationRef.current?.destroy();
-    animationRef.current = null;
-  }, [gift.assetUrl, gift.assetType]);
   useEffect(() => {
     const animation = animationRef.current;
     if (!animation) return;
     const handleComplete = () => {
       animationCompletedRef.current = true;
       animation.pause();
+      releaseGiftAnimation(animation);
     };
     animation.addEventListener('complete', handleComplete);
     return () => animation.removeEventListener('complete', handleComplete);
@@ -2741,12 +2764,19 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     if (!animation) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const updatePlayback = () => {
-      if ((!isVisible && !animationStartedRef.current) || document.hidden || reducedMotion.matches) {
+      if (!isVisible || document.hidden || reducedMotion.matches) {
         animation.pause();
         if (reducedMotion.matches) animation.goToAndStop(0, true);
+        releaseGiftAnimation(animation);
       } else if (!animationCompletedRef.current) {
-        animationStartedRef.current = true;
-        animation.play();
+        requestGiftAnimation(animation, () => {
+          if (!isVisible || document.hidden || reducedMotion.matches || animationCompletedRef.current) {
+            animation.pause();
+            releaseGiftAnimation(animation);
+            return;
+          }
+          animation.play();
+        });
       }
     };
     updatePlayback();
@@ -2755,8 +2785,14 @@ const GiftAsset = memo(function GiftAsset({ gift, className = '' }: { gift: Gift
     return () => {
       document.removeEventListener('visibilitychange', updatePlayback);
       reducedMotion.removeEventListener('change', updatePlayback);
+      animation.pause();
+      releaseGiftAnimation(animation);
     };
   }, [isVisible, ready]);
+  useEffect(() => () => {
+    animationRef.current?.destroy();
+    animationRef.current = null;
+  }, [gift.assetUrl, gift.assetType]);
   if (gift.assetType === 'lottie') {
     return <div
       ref={containerRef}
@@ -3909,7 +3945,7 @@ function SettingsPage() {
     const detailTitle = privacyItem?.label
       || (privacyKey === 'cloud-password' ? 'Облачный пароль' : privacyKey === 'blacklist' ? 'Чёрный список' : sectionTitles[section] || 'Настройки');
     const detailBackPath = section === 'privacy' && privacyKey ? '/settings/privacy' : '/settings';
-    return <div className={`page-content mono-page mono-settings-detail-page ${section === 'chats' ? 'mono-settings-detail-content--chats' : ''}`}>
+    return <div className={`page-content mono-page mono-settings-page mono-settings-detail-page ${section === 'chats' ? 'mono-settings-detail-content--chats' : ''}`}>
       <header className="mono-screen-header mono-settings-detail-header">
         <button type="button" onClick={() => setPath(detailBackPath)} aria-label="Назад"><ArrowLeft size={21}/></button>
         <h1>{detailTitle}</h1>
@@ -3919,7 +3955,7 @@ function SettingsPage() {
     </div>;
   }
 
-  return <div className="page-content mono-page">
+  return <div className="page-content mono-page mono-settings-page">
     <input
       ref={avatarInputRef}
       className="tg-profile-avatar-input"
