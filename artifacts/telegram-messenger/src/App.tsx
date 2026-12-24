@@ -259,7 +259,7 @@ function userError(error: unknown, fallback: string, authMode?: 'request-code') 
     : typeof details.message === 'string' ? details.message : '';
   const status = typeof details.status === 'number' ? details.status : 0;
   const normalized = message.toLowerCase();
-  if (/недостаточно monostars/.test(normalized)) return 'Недостаточно звёзд MonoGram.';
+  if (/недостаточно monostars/.test(normalized)) return 'Недостаточно звёзд Hinge.';
   if (/rate limit|too many attempts/.test(normalized) || status === 429) return 'Слишком много попыток. Подождите немного и попробуйте снова.';
   if (/failed to fetch|network|fetch error|load failed/.test(normalized) || status === 0 || (status >= 502 && status <= 504)) return 'Не удалось подключиться. Проверьте интернет и попробуйте снова.';
   if (status === 404 && authMode === 'request-code') return 'Сервис выдачи демо-кода не найден. Обновите страницу и попробуйте снова.';
@@ -614,15 +614,15 @@ function AuthScreen() {
     <div className="mono-auth__glow mono-auth__glow--bottom" aria-hidden="true" />
     <div className="mono-auth__shell">
       <section className="mono-auth__card" aria-labelledby="mono-auth-title">
-        <a className="mono-auth__mobile-brand" href="/" aria-label="MonoGram — главная">
+        <a className="mono-auth__mobile-brand" href="/" aria-label="Hinge — главная">
           <span className="mono-auth__brand-icon"><MessageCircle size={20} strokeWidth={2.2} /></span>
-          <span>MonoGram</span>
+          <span>Hinge</span>
         </a>
         <div className="mono-auth__card-meta">
           <span className="mono-auth__eyebrow">{step === 'phone'
             ? 'ВХОД И РЕГИСТРАЦИЯ'
             : 'ПОДТВЕРЖДЕНИЕ НОМЕРА'}</span>
-          <span className="mono-auth__secure"><Shield size={14} /> MonoGram Messenger</span>
+          <span className="mono-auth__secure"><Shield size={14} /> Hinge Messenger</span>
         </div>
         <header className="mono-auth__intro">
           <h1 id="mono-auth-title">{step === 'phone'
@@ -1802,7 +1802,7 @@ function ChannelsPage() {
   </div>;
 }
 function ChannelCard({ channel, index }: {channel: Channel; index:number}) {
-  return <Link href={`/channels/${channel.id}`} className="channel-card glass-card" data-testid={`channel-card-${channel.id}`}><div className="channel-card-top"><span className={`channel-monogram tone-${index % 4}`}><Hash size={21}/></span><span className="channel-member">{channel.isMember ? 'ВЫ ПОДПИСАНЫ' : 'ОТКРЫТЫЙ'}</span></div><h2>{channel.title}</h2><span className="channel-handle">@{channel.username}</span><p>{channel.description || 'Канал MonoGram.'}</p><div className="channel-card-bottom"><span>Открыть канал</span><ArrowLeft size={15}/></div></Link>;
+  return <Link href={`/channels/${channel.id}`} className="channel-card glass-card" data-testid={`channel-card-${channel.id}`}><div className="channel-card-top"><span className={`channel-monogram tone-${index % 4}`}><Hash size={21}/></span><span className="channel-member">{channel.isMember ? 'ВЫ ПОДПИСАНЫ' : 'ОТКРЫТЫЙ'}</span></div><h2>{channel.title}</h2><span className="channel-handle">@{channel.username}</span><p>{channel.description || 'Канал Hinge.'}</p><div className="channel-card-bottom"><span>Открыть канал</span><ArrowLeft size={15}/></div></Link>;
 }
 
 function ChannelPage() {
@@ -1825,10 +1825,10 @@ function ChannelPage() {
   if (channelsQuery.isLoading) return <div className="page-content"><div className="loading-panel glass-card"><i/><b/><span/></div></div>;
   if (!channel) return <div className="page-content"><StateBlock title="Канал не найден" detail="Возможно, его удалили или ссылка неверна."/><Link href="/channels" className="text-action">Вернуться к каналам</Link></div>;
   return <div className="page-content channel-page">
-    <div className="channel-hero glass-card"><Link href="/channels" className="back-link"><ArrowLeft size={15}/> Все каналы</Link><div className="channel-hero-mark"><Hash size={25}/></div><span className="overline">КАНАЛ / @{channel.username}</span><h1>{channel.title}</h1><p>{channel.description || 'Открытый канал MonoGram.'}</p><div className="channel-hero-actions">{channel.isMember ? <span className="member-status"><Check size={15}/> Вы подписаны</span> : <button className="primary-button" onClick={() => join.mutate(channelId)} disabled={join.isPending} data-testid="button-join-channel">{join.isPending ? 'Подписываем…' : 'Подписаться'}</button>}<span className="star-balance"><Star size={15}/>{wallet.data?.balance ?? '—'} звёзд MonoGram</span></div></div>
+    <div className="channel-hero glass-card"><Link href="/channels" className="back-link"><ArrowLeft size={15}/> Все каналы</Link><div className="channel-hero-mark"><Hash size={25}/></div><span className="overline">КАНАЛ / @{channel.username}</span><h1>{channel.title}</h1><p>{channel.description || 'Открытый канал Hinge.'}</p><div className="channel-hero-actions">{channel.isMember ? <span className="member-status"><Check size={15}/> Вы подписаны</span> : <button className="primary-button" onClick={() => join.mutate(channelId)} disabled={join.isPending} data-testid="button-join-channel">{join.isPending ? 'Подписываем…' : 'Подписаться'}</button>}<span className="star-balance"><Star size={15}/>{wallet.data?.balance ?? '—'} звёзд Hinge</span></div></div>
       {channel.role === 'owner' && <form className="publish-box glass-card" onSubmit={publish}><Textarea aria-label="Текст публикации" value={body} onChange={e=>setBody(e.target.value)} maxLength={4000} placeholder="Поделитесь новостью с подписчиками…" data-testid="input-channel-post"/>{postError&&<p className="form-error" role="alert">{postError}</p>}<div><span>{body.length}/4000</span><button className="primary-button" disabled={!body.trim() || createPost.isPending} data-testid="button-publish-post">{createPost.isPending ? 'Публикуем…' : 'Опубликовать'}<Send size={15}/></button></div></form>}
     <div className="posts-heading"><div><span className="overline">ПУБЛИКАЦИИ</span><h2>Последние записи</h2></div><span>{postsQuery.data?.length ?? ''}</span></div>
-    {postsQuery.isLoading ? <div className="post-skeleton glass-card"><i/><span/><b/><span/></div> : postsQuery.isError ? <StateBlock title="Не удалось загрузить записи" detail="Попробуйте ещё раз через минуту." action="Повторить" onAction={() => postsQuery.refetch()}/> : !postsQuery.data?.length ? <div className="empty-panel compact-empty"><div className="empty-mark"><MessageCircle size={19}/></div><h2>Записей пока нет</h2><p>{channel.isMember ? 'Опубликуйте первую запись.' : 'Подпишитесь на канал, чтобы видеть новые записи.'}</p></div> : <div className="post-list">{postsQuery.data.map((post:ChannelPost)=><article className="post-card glass-card" key={post.id} data-testid={`post-${post.id}`}><div className="post-byline"><span className="author-mark">{initials(post.authorName)}</span><div><b>{post.authorName}</b><small>@{post.authorUsername} · {dateLabel(post.createdAt)}</small></div><button className={`stars-react ${post.myStars ? 'reacted' : ''}`} onClick={()=>{setStarsTarget(starsTarget===post.id?'':post.id);setReactionError('');}} aria-label="Отправить звёзды MonoGram" data-testid={`button-react-${post.id}`}><Star size={16}/><span>{post.starsTotal}</span></button></div><p className="post-body">{post.body}</p>{starsTarget===post.id && <div className="reaction-panel"><label>Отправить звёзды</label><select aria-label="Количество звёзд для отправки" value={stars} onChange={e=>setStars(e.target.value)} data-testid={`select-stars-${post.id}`}><option value="1">1 звезда</option><option value="5">5 звёзд</option><option value="10">10 звёзд</option><option value="25">25 звёзд</option></select><span>Баланс: {wallet.data?.balance ?? 0}</span><button onClick={()=>void sendReaction(post.id)} disabled={sendStars.isPending} data-testid={`button-send-stars-${post.id}`}>{sendStars.isPending?'Отправляем…':'Отправить'}</button>{reactionError&&<small className="form-error">{reactionError}</small>}</div>}</article>)}</div>}
+    {postsQuery.isLoading ? <div className="post-skeleton glass-card"><i/><span/><b/><span/></div> : postsQuery.isError ? <StateBlock title="Не удалось загрузить записи" detail="Попробуйте ещё раз через минуту." action="Повторить" onAction={() => postsQuery.refetch()}/> : !postsQuery.data?.length ? <div className="empty-panel compact-empty"><div className="empty-mark"><MessageCircle size={19}/></div><h2>Записей пока нет</h2><p>{channel.isMember ? 'Опубликуйте первую запись.' : 'Подпишитесь на канал, чтобы видеть новые записи.'}</p></div> : <div className="post-list">{postsQuery.data.map((post:ChannelPost)=><article className="post-card glass-card" key={post.id} data-testid={`post-${post.id}`}><div className="post-byline"><span className="author-mark">{initials(post.authorName)}</span><div><b>{post.authorName}</b><small>@{post.authorUsername} · {dateLabel(post.createdAt)}</small></div><button className={`stars-react ${post.myStars ? 'reacted' : ''}`} onClick={()=>{setStarsTarget(starsTarget===post.id?'':post.id);setReactionError('');}} aria-label="Отправить звёзды Hinge" data-testid={`button-react-${post.id}`}><Star size={16}/><span>{post.starsTotal}</span></button></div><p className="post-body">{post.body}</p>{starsTarget===post.id && <div className="reaction-panel"><label>Отправить звёзды</label><select aria-label="Количество звёзд для отправки" value={stars} onChange={e=>setStars(e.target.value)} data-testid={`select-stars-${post.id}`}><option value="1">1 звезда</option><option value="5">5 звёзд</option><option value="10">10 звёзд</option><option value="25">25 звёзд</option></select><span>Баланс: {wallet.data?.balance ?? 0}</span><button onClick={()=>void sendReaction(post.id)} disabled={sendStars.isPending} data-testid={`button-send-stars-${post.id}`}>{sendStars.isPending?'Отправляем…':'Отправить'}</button>{reactionError&&<small className="form-error">{reactionError}</small>}</div>}</article>)}</div>}
   </div>;
 }
 
@@ -2637,7 +2637,7 @@ function UsernameEditPage() {
           </div>
         </section>
         <p className="tg-username-description" id="tg-username-description">
-          Вы можете выбрать публичное имя пользователя в MonoGram. По нему другие люди смогут найти вас и связаться с вами, не зная вашего телефона.
+          Вы можете выбрать публичное имя пользователя в Hinge. По нему другие люди смогут найти вас и связаться с вами, не зная вашего телефона.
         </p>
         <p className="tg-username-rules" id="tg-username-rules">
           Можно использовать символы a–z, 0–9 и подчёркивание. Минимальная длина — 5 символов, максимальная — 32.
@@ -2655,7 +2655,7 @@ function StarsPage() {
   return <div className="page-content narrow-page"><PageHeader kicker="БЛАГОДАРНОСТЬ В ВАШИХ РУКАХ" title="Звёзды" description="Отправляйте звёзды авторам понравившихся записей."/>
     {query.isLoading ? <div className="loading-panel glass-card"><i/><b/><span/></div> : query.isError ? <StateBlock title="Счёт недоступен" detail="Ваш баланс сохранён. Попробуйте чуть позже." action="Повторить" onAction={()=>query.refetch()}/> : <><section className="balance-card glass-card"><div className="balance-decoration"><Star size={32}/></div><div><span className="overline">ВАШ БАЛАНС</span><div className="balance-value">{wallet?.balance ?? 0}<span>звёзд</span></div><p>Благодарите авторов за публикации.</p></div><div className="balance-stamp"><Sparkles size={18}/><span>ВАЖНЫЕ<br/>ОТКЛИКИ</span></div></section>
       <section className="ledger-section"><div className="section-title"><div><span className="overline">НЕДАВНИЕ ОПЕРАЦИИ</span><h2>История звёзд</h2></div><span>{wallet?.transactions.length || 0} записей</span></div>
-        {!wallet?.transactions.length ? <div className="empty-panel ledger-empty"><div className="empty-mark"><Wallet size={20}/></div><h2>Операций пока нет</h2><p>Здесь будут отображаться ваши звёзды MonoGram.</p></div> : <div className="ledger-list glass-card">{wallet.transactions.map(tx=><div className="ledger-row" key={tx.id} data-testid={`transaction-${tx.id}`}><div className={`ledger-icon ${tx.amount < 0 ? 'spent' : ''}`}>{tx.amount < 0 ? <Send size={16}/> : <Star size={16}/>}</div><div className="ledger-copy"><b>{transactionLabel(tx.reason)}</b><span>{dateLabel(tx.createdAt)}</span></div><strong className={tx.amount < 0 ? 'amount-out' : 'amount-in'}>{tx.amount > 0 ? '+' : ''}{tx.amount}</strong></div>)}</div>}
+        {!wallet?.transactions.length ? <div className="empty-panel ledger-empty"><div className="empty-mark"><Wallet size={20}/></div><h2>Операций пока нет</h2><p>Здесь будут отображаться ваши звёзды Hinge.</p></div> : <div className="ledger-list glass-card">{wallet.transactions.map(tx=><div className="ledger-row" key={tx.id} data-testid={`transaction-${tx.id}`}><div className={`ledger-icon ${tx.amount < 0 ? 'spent' : ''}`}>{tx.amount < 0 ? <Send size={16}/> : <Star size={16}/>}</div><div className="ledger-copy"><b>{transactionLabel(tx.reason)}</b><span>{dateLabel(tx.createdAt)}</span></div><strong className={tx.amount < 0 ? 'amount-out' : 'amount-in'}>{tx.amount > 0 ? '+' : ''}{tx.amount}</strong></div>)}</div>}
       </section></>}
   </div>;
 }
@@ -3287,11 +3287,11 @@ function AdminStarsPage() {
   }
 
   if (!user?.isAdmin) {
-    return <div className="page-content narrow-page"><PageHeader kicker="УПРАВЛЕНИЕ MONOGRAM" title="Админ-панель" description="Доступ запрещён."/><StateBlock title="Нет доступа" detail="Эта панель доступна только аккаунту администратора."/></div>;
+    return <div className="page-content narrow-page"><PageHeader kicker="УПРАВЛЕНИЕ HINGE" title="Админ-панель" description="Доступ запрещён."/><StateBlock title="Нет доступа" detail="Эта панель доступна только аккаунту администратора."/></div>;
   }
 
   return <div className="page-content narrow-page">
-    <PageHeader kicker="УПРАВЛЕНИЕ MONOGRAM" title="Админ-панель" description="Начисление звёзд на баланс пользователя по его числовому ID."/>
+    <PageHeader kicker="УПРАВЛЕНИЕ HINGE" title="Админ-панель" description="Начисление звёзд на баланс пользователя по его числовому ID."/>
     <form className="glass-card settings-card form-stack" onSubmit={event => void submit(event)}>
       <div data-slot="form-item">
         <label htmlFor="admin-user-id">ID пользователя</label>
@@ -3443,7 +3443,7 @@ function ContactsPage() {
 
   return <div className="page-content mono-page">
     <PageHeader
-      kicker="ЛЮДИ MONOGRAM"
+      kicker="ЛЮДИ HINGE"
       title="Контакты"
       description="Найдите человека по имени пользователя или числовому ID."
     />
@@ -3596,7 +3596,7 @@ function SettingsPage() {
     nobody: 'Никто',
   };
   const privacyVisibilityOptions: { value: PrivacyVisibility; description: string }[] = [
-    { value: 'everyone', description: 'Все пользователи MonoGram' },
+    { value: 'everyone', description: 'Все пользователи Hinge' },
     { value: 'nobody', description: 'Никто' },
   ];
   const privacyPreferences = privacyQuery.data ?? defaultPrivacyPreferences;
@@ -3628,7 +3628,7 @@ function SettingsPage() {
   ];
   const moneyRows: SettingsMenuRow[] = [
     { label: 'Telegram Premium', description: 'Экран подписки', icon: Crown, color: '#a45ad8', section: 'premium', testId: 'settings-premium' },
-    { label: 'Звёзды MonoGram', description: 'Баланс и история операций', icon: Star, color: '#e6a02f', href: '/stars', value: walletQuery.data ? `${walletQuery.data.balance}` : undefined, testId: 'settings-stars' },
+    { label: 'Звёзды Hinge', description: 'Баланс и история операций', icon: Star, color: '#e6a02f', href: '/stars', value: walletQuery.data ? `${walletQuery.data.balance}` : undefined, testId: 'settings-stars' },
     { label: 'Заработанные GRAM', description: 'Экран начислений', icon: Sparkles, color: '#229dd1', section: 'gram', testId: 'settings-gram' },
     { label: 'Telegram для бизнеса', description: 'Каналы и публикации', icon: BriefcaseBusiness, color: '#df5361', href: '/channels', testId: 'settings-business' },
     { label: 'Отправить подарок', description: 'Выбрать подарок для друга', icon: Gift, color: '#e67b35', href: '/settings/gift', testId: 'settings-gift' },
@@ -3680,14 +3680,14 @@ function SettingsPage() {
       return;
     }
     if (Notification.permission === 'denied') {
-      setFeedback('Разрешите уведомления MonoGram в настройках браузера.');
+      setFeedback('Разрешите уведомления Hinge в настройках браузера.');
       return;
     }
     try {
       const permission = await Notification.requestPermission();
       updatePreference('desktopNotifications', permission === 'granted');
       setFeedback(permission === 'granted'
-        ? 'Уведомления включены. Новые сообщения появятся, когда MonoGram не на экране.'
+        ? 'Уведомления включены. Новые сообщения появятся, когда Hinge не на экране.'
         : 'Браузер не выдал разрешение на уведомления.');
     } catch {
       setFeedback('Не удалось запросить разрешение. Проверьте настройки браузера.');
@@ -3707,7 +3707,7 @@ function SettingsPage() {
   }
 
   const sectionTitles: Record<string, string> = {
-    monogram: 'Настройки MonoGram',
+    monogram: 'Настройки Hinge',
     chats: 'Настройки чатов',
     privacy: 'Конфиденциальность',
     notifications: 'Уведомления',
@@ -3881,7 +3881,7 @@ function SettingsPage() {
         content = <>
           <section className="mono-settings-panel">
             <h2>Новые сообщения</h2>
-            <SettingsSwitch label="Уведомления на устройстве" description="Показывать уведомления, когда MonoGram открыт в фоне" checked={notificationEnabled} disabled={!notificationSupported && !preferences.desktopNotifications} onChange={value => void toggleDesktopNotifications(value)} testId="switch-desktop-notifications"/>
+            <SettingsSwitch label="Уведомления на устройстве" description="Показывать уведомления, когда Hinge открыт в фоне" checked={notificationEnabled} disabled={!notificationSupported && !preferences.desktopNotifications} onChange={value => void toggleDesktopNotifications(value)} testId="switch-desktop-notifications"/>
             <SettingsSwitch label="Показывать текст сообщения" description="Иначе в уведомлении будет только надпись «Новое сообщение»" checked={preferences.showNotificationText} disabled={!notificationEnabled} onChange={value => updatePreference('showNotificationText', value)} testId="switch-notification-text"/>
             {!notificationSupported && <p className="mono-settings-explainer">Для уведомлений нужен поддерживаемый браузер и защищённое соединение.</p>}
             {feedback && <p className="mono-settings-feedback" role="status">{feedback}</p>}
@@ -3920,16 +3920,16 @@ function SettingsPage() {
         content = <section className="mono-settings-panel">
           <h2>Язык интерфейса</h2>
           <div className="mono-language-option" aria-current="true">
-            <span><b>Русский</b><small>Текущий язык MonoGram</small></span><Check size={19}/>
+            <span><b>Русский</b><small>Текущий язык Hinge</small></span><Check size={19}/>
           </div>
           <p className="mono-settings-explainer">Другие языки интерфейса пока не добавлены.</p>
         </section>;
         break;
       case 'premium':
-        content = <section className="mono-settings-feature-screen"><span className="mono-settings-feature-icon"><Crown size={25}/></span><h2>Telegram Premium</h2><p>Экран Premium сохранён, как вы просили. Покупка подписки в MonoGram не подключена.</p></section>;
+        content = <section className="mono-settings-feature-screen"><span className="mono-settings-feature-icon"><Crown size={25}/></span><h2>Telegram Premium</h2><p>Экран Premium сохранён, как вы просили. Покупка подписки в Hinge не подключена.</p></section>;
         break;
       case 'gram':
-        content = <section className="mono-settings-feature-screen"><span className="mono-settings-feature-icon"><Sparkles size={25}/></span><h2>Заработанные GRAM</h2><p>Здесь будет отображаться история начислений. Сейчас в MonoGram нет программы начисления GRAM.</p></section>;
+        content = <section className="mono-settings-feature-screen"><span className="mono-settings-feature-icon"><Sparkles size={25}/></span><h2>Заработанные GRAM</h2><p>Здесь будет отображаться история начислений. Сейчас в Hinge нет программы начисления GRAM.</p></section>;
         break;
       case 'gift':
         content = <GiftSendSheet
@@ -4001,7 +4001,7 @@ function SettingsPage() {
     <section className="mono-settings-group" aria-label="Настройки приложения">
       <Link className="mono-settings-brand-row" href="/settings/monogram">
         <span className="mono-settings-icon"><MessageCircle size={19}/></span>
-        <span><b>Настройки MonoGram</b><small>Основные параметры приложения</small></span>
+        <span><b>Настройки Hinge</b><small>Основные параметры приложения</small></span>
         <ArrowRight size={17}/>
       </Link>
       <div className="mono-settings-list">{settingsRows.map(item => renderRow(item))}</div>
@@ -4020,7 +4020,7 @@ function SettingsPage() {
 
 function AppRoutes() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="boot-screen"><div className="boot-mark"><MessageCircle size={20}/></div><span>MONOGRAM</span><div className="boot-line"/></div>;
+  if (loading) return <div className="boot-screen"><div className="boot-mark"><MessageCircle size={20}/></div><span>HINGE</span><div className="boot-line"/></div>;
   if (!user) return <AuthScreen/>;
   return <AppShell><ErrorBoundary resetKey={window.location.pathname}><Switch>
     <Route path="/" component={ChatWorkspace}/>
